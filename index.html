@@ -1,0 +1,2143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SYS // 00:BOOT</title>
+  <style>
+    :root {
+      --bg: #0c0f14;
+      --panel: #c6cbd2;
+      --panel-dark: #8e95a0;
+      --panel-light: #f0f3f7;
+      --panel-shadow: #4f5661;
+      --ink: #12161c;
+      --ink-dim: #3d4552;
+      --accent: #1d4ed8;
+      --accent-2: #0f766e;
+      --warn: #b45309;
+      --danger: #b91c1c;
+      --neon: #4be3c1;
+      --gold: #f5b041;
+      --sky: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    #app {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      padding: 6px;
+      gap: 6px;
+    }
+
+    /* Classic Desktop Bevel Utilities */
+    .bevel-out {
+      background: var(--panel);
+      border-top: 2px solid var(--panel-light);
+      border-left: 2px solid var(--panel-light);
+      border-right: 2px solid var(--panel-shadow);
+      border-bottom: 2px solid var(--panel-shadow);
+      box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 var(--panel-dark);
+    }
+
+    .bevel-inset {
+      background: #141923;
+      color: #dce4f0;
+      border-top: 2px solid var(--panel-shadow);
+      border-left: 2px solid var(--panel-shadow);
+      border-right: 2px solid var(--panel-light);
+      border-bottom: 2px solid var(--panel-light);
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      padding: 5px 8px;
+      color: var(--ink);
+      background: var(--panel);
+      border-top: 2px solid var(--panel-light);
+      border-left: 2px solid var(--panel-light);
+      border-right: 2px solid var(--panel-shadow);
+      border-bottom: 2px solid var(--panel-shadow);
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+
+    .btn:hover { background: #d4d9df; }
+    .btn:active, .btn.active {
+      border-top: 2px solid var(--panel-shadow);
+      border-left: 2px solid var(--panel-shadow);
+      border-right: 2px solid var(--panel-light);
+      border-bottom: 2px solid var(--panel-light);
+      background: #b2b9c3;
+    }
+    .btn.danger { color: var(--danger); }
+    .btn.primary { background: #1d4ed8; color: #fff; border-top-color: #60a5fa; border-left-color: #60a5fa; border-right-color: #1e3a8a; border-bottom-color: #1e3a8a; }
+    .btn.primary:hover { background: #2563eb; }
+    .btn.active-pvp { background: #b91c1c; color: #fff; border-top-color: #fca5a5; border-left-color: #fca5a5; border-right-color: #7f1d1d; border-bottom-color: #7f1d1d; }
+
+    /* Top HUD Bar */
+    #hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 4px 6px;
+      flex-shrink: 0;
+    }
+
+    .hud-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 6px;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .tag span { color: var(--neon); }
+    .tag.warn span { color: var(--gold); }
+    .tag.danger span { color: #ff6b6b; }
+    .tag.sky span { color: var(--sky); }
+
+    /* Main Stage */
+    #stage-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 180px;
+      overflow: hidden;
+      background: #080b10;
+    }
+
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    /* Overlay (Boot / Pause / End) */
+    #overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(8, 11, 16, 0.72);
+      z-index: 30;
+      padding: 12px;
+    }
+    #overlay.hidden { display: none; }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      padding: 10px;
+    }
+    .modal-title {
+      background: linear-gradient(90deg, #1d4ed8, #0f766e);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 8px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-body {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+
+    /* Bevel Drawers (Relics / Market / Terminal) */
+    .drawer {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: min(370px, calc(100% - 16px));
+      max-height: calc(100% - 16px);
+      display: flex;
+      flex-direction: column;
+      z-index: 25;
+      padding: 6px;
+    }
+    .drawer.hidden { display: none; }
+
+    .drawer-header {
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .drawer-body {
+      overflow-y: auto;
+      padding-right: 2px;
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+
+    .slot-card {
+      padding: 6px 4px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 10px;
+      border: 2px solid var(--panel-shadow);
+      background: #d5dae1;
+      color: var(--ink);
+      min-height: 54px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+    }
+    .slot-card.selected { border-color: #1d4ed8; background: #dbeafe; }
+    .slot-card.omega { border-color: #b45309; background: #fef3c7; }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+    }
+    .filter-row .btn { font-size: 10px; padding: 3px 5px; }
+
+    .relic-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .relic-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding: 5px;
+      background: #e2e6ec;
+      border: 1px solid var(--panel-shadow);
+    }
+    .relic-item.locked { opacity: 0.55; background: #bcc3cd; }
+    .relic-item .meta { font-size: 10px; color: var(--ink-dim); }
+
+    .market-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding: 5px;
+      background: #e2e6ec;
+      border: 1px solid var(--panel-shadow);
+    }
+
+    .term-log {
+      height: 150px;
+      overflow-y: auto;
+      padding: 6px;
+      font-size: 11px;
+      line-height: 1.35;
+      color: #6ee7b7;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .term-form {
+      display: flex;
+      gap: 4px;
+    }
+    .term-input {
+      flex: 1;
+      font-family: inherit;
+      font-size: 12px;
+      padding: 4px 6px;
+      border: 2px solid var(--panel-shadow);
+      background: #0f172a;
+      color: #6ee7b7;
+      outline: none;
+    }
+
+    /* Toast */
+    #toast {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.92);
+      color: var(--neon);
+      border: 1px solid var(--neon);
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      z-index: 40;
+      pointer-events: none;
+      max-width: 92%;
+      text-align: center;
+    }
+    #toast.hidden { display: none; }
+
+    /* Mobile Twin-Stick Touch Controls */
+    #touch-ui {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+      display: none;
+    }
+    @media (pointer: coarse), (max-width: 820px) {
+      #touch-ui { display: block; }
+    }
+
+    .pad {
+      position: absolute;
+      bottom: 18px;
+      width: 108px;
+      height: 108px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.42);
+      border: 2px solid rgba(75, 227, 193, 0.45);
+      pointer-events: auto;
+      touch-action: none;
+    }
+    #joy-pad { left: 16px; }
+    #aim-pad { right: 16px; border-color: rgba(245, 176, 65, 0.55); }
+
+    .knob {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 40px;
+      height: 40px;
+      margin-left: -20px;
+      margin-top: -20px;
+      border-radius: 999px;
+      background: rgba(75, 227, 193, 0.72);
+      border: 2px solid #fff;
+      pointer-events: none;
+    }
+    #aim-knob { background: rgba(245, 176, 65, 0.72); }
+
+    #touch-pulse {
+      position: absolute;
+      right: 136px;
+      bottom: 26px;
+      pointer-events: auto;
+      width: 58px;
+      height: 42px;
+      font-size: 10px;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- Top Bevel HUD -->
+    <div id="hud" class="bevel-out">
+      <div class="hud-group">
+        <div class="tag bevel-inset" id="hud-sec">SEC <span>1/3</span></div>
+        <div class="tag bevel-inset" id="hud-hp">HP <span>100</span></div>
+        <div class="tag bevel-inset warn" id="hud-scrap">SCRAP <span>0</span></div>
+        <div class="tag bevel-inset" id="hud-beacons">RELAY <span>0/3</span></div>
+        <div class="tag bevel-inset" id="hud-time">T <span>0.0</span></div>
+        <div class="tag bevel-inset" id="hud-mod">MOD <span>STD</span></div>
+        <div class="tag bevel-inset warn" id="hud-heat">HEAT <span>0%</span></div>
+        <div class="tag bevel-inset sky" id="hud-pvp">PVP <span>OFF</span></div>
+      </div>
+      <div class="hud-group">
+        <button class="btn" id="btn-pvp" title="Toggle Drop-In PvP Arena [V]">PVP: OFF</button>
+        <button class="btn" id="btn-relics" title="Relic Equipment [Q]">RELICS</button>
+        <button class="btn" id="btn-market" title="Black Market [M]">MARKET</button>
+        <button class="btn" id="btn-term" title="Terminal [T]">TERM</button>
+        <button class="btn" id="btn-pure" title="Toggle PURE run modifier">PURE</button>
+        <button class="btn" id="btn-mute" title="Toggle Audio">SFX</button>
+        <button class="btn" id="btn-pause" title="Pause [P]">PAUSE</button>
+        <button class="btn danger" id="btn-restart" title="Quick Restart">RESET</button>
+      </div>
+    </div>
+
+    <!-- Main Canvas Stage -->
+    <div id="stage-wrap" class="bevel-inset">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Mobile Twin-Stick Touch UI -->
+      <div id="touch-ui">
+        <div id="joy-pad" class="pad"><div id="joy-knob" class="knob"></div></div>
+        <div id="aim-pad" class="pad"><div id="aim-knob" class="knob"></div></div>
+        <button id="touch-pulse" class="btn primary">PULSE</button>
+      </div>
+
+      <!-- Relic Equipment Drawer [Q] -->
+      <div id="drawer-relics" class="drawer bevel-out hidden">
+        <div class="drawer-header">
+          <span>RELIC EQUIPMENT // [Q]</span>
+          <button class="btn" data-close="drawer-relics">X</button>
+        </div>
+        <div class="drawer-body">
+          <div class="slot-grid" id="relic-slots"></div>
+          <div class="bevel-inset" id="relic-stats" style="padding:6px; font-size:10px; line-height:1.4;"></div>
+          <div class="filter-row" id="relic-filters"></div>
+          <div class="relic-list" id="relic-list"></div>
+        </div>
+      </div>
+
+      <!-- Black Market Drawer [M] -->
+      <div id="drawer-market" class="drawer bevel-out hidden">
+        <div class="drawer-header">
+          <span>BLACK MARKET // [M]</span>
+          <button class="btn" data-close="drawer-market">X</button>
+        </div>
+        <div class="drawer-body" id="market-body"></div>
+      </div>
+
+      <!-- Terminal Drawer [T] -->
+      <div id="drawer-term" class="drawer bevel-out hidden">
+        <div class="drawer-header">
+          <span>SYS TERMINAL // [T]</span>
+          <button class="btn" data-close="drawer-term">X</button>
+        </div>
+        <div class="drawer-body">
+          <div class="term-log bevel-inset" id="term-log"></div>
+          <form class="term-form" id="term-form">
+            <input class="term-input" id="term-input" type="text" autocomplete="off" placeholder="ENTER OPCODE..." />
+            <button class="btn primary" type="submit">RUN</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Center Overlay (Boot / Pause / End) -->
+      <div id="overlay">
+        <div class="modal bevel-out">
+          <div class="modal-title">
+            <span id="overlay-title">SYS // 00:BOOT</span>
+            <span id="overlay-badge">any%</span>
+          </div>
+          <div class="modal-body" id="overlay-body">
+            WASD/Arrows to move. Mouse to aim & fire. Space/Right-Click for EMP Pulse.<br />
+            Activate 3 Relays per sector to breach the Vault Core.<br /><br />
+            <b>Shortcuts:</b> [Q] Relics · [M] Market · [T] Terminal · [V] Drop-In PvP · [P] Pause
+          </div>
+          <div class="modal-actions" id="overlay-actions">
+            <button class="btn" id="btn-start-pvp">DROP-IN PVP [V]</button>
+            <button class="btn primary" id="btn-start">BOOT SOLO RUN</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toast Notification -->
+      <div id="toast" class="hidden"></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================================
+      // 1. SAFE DOM & ERROR GUARDS
+      // =========================================================================
+      const $ = (id) => document.getElementById(id);
+
+      let toastTimer = null;
+      function toast(msg, ms = 2000) {
+        const el = $('toast');
+        if (!el) return;
+        el.textContent = String(msg);
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), ms);
+      }
+
+      window.addEventListener('error', (e) => {
+        toast(`RUNTIME: ${e.message || 'Unknown error'}`, 3500);
+      });
+      window.addEventListener('unhandledrejection', (e) => {
+        const reason = e && e.reason ? (e.reason.message || String(e.reason)) : 'Promise rejected';
+        toast(`ASYNC: ${reason}`, 3500);
+      });
+
+      // =========================================================================
+      // 2. AUDIO ENGINE (WEB AUDIO SYNTHESIS, ZERO EXTERNAL URLS)
+      // =========================================================================
+      const AudioEngine = {
+        ctx: null,
+        muted: false,
+        ensure() {
+          if (this.muted) return null;
+          try {
+            if (!this.ctx) {
+              const AC = window.AudioContext || window.webkitAudioContext;
+              if (AC) this.ctx = new AC();
+            }
+            if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+            return this.ctx;
+          } catch {
+            return null;
+          }
+        },
+        beep(freq = 440, dur = 0.06, type = 'square', gain = 0.045, slide = 0) {
+          const ac = this.ensure();
+          if (!ac) return;
+          try {
+            const t = ac.currentTime;
+            const osc = ac.createOscillator();
+            const g = ac.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, t);
+            if (slide) osc.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), t + dur);
+            g.gain.setValueAtTime(gain, t);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            osc.connect(g);
+            g.connect(ac.destination);
+            osc.start(t);
+            osc.stop(t + dur);
+          } catch {}
+        },
+        shoot(glitch = false) { this.beep(glitch ? 680 : 420, 0.055, glitch ? 'sawtooth' : 'triangle', 0.04, -180); },
+        hit() { this.beep(180, 0.045, 'square', 0.03, -60); },
+        hurt() { this.beep(130, 0.14, 'sawtooth', 0.06, -55); },
+        pickup() { this.beep(660, 0.08, 'sine', 0.04, 240); },
+        pulse() { this.beep(260, 0.22, 'sawtooth', 0.05, -180); },
+        relay() { this.beep(520, 0.18, 'triangle', 0.05, 320); }
+      };
+
+      // =========================================================================
+      // 3. CONSTANTS, RELICS & PERSISTED META STATE
+      // =========================================================================
+      const SAVE_KEY = 'sys_00_boot_save_v3';
+      const TIER_ORDER = ['All', 'Common', 'Rare', 'Legendary', 'Mythic', 'Glitch', 'Omega'];
+      const PVP_CHANNEL_NAME = 'sys_00_boot_pvp_v1';
+
+      const RELIC_POOL = [
+        { id: 'brass_coil', name: 'Brass Coil', tier: 'Common', set: 'RIG', desc: '+10% fire rate' },
+        { id: 'iron_plate', name: 'Iron Plate', tier: 'Common', set: 'RIG', desc: '+20 max hull' },
+        { id: 'siphon_core', name: 'Siphon Core', tier: 'Rare', set: 'VOID', desc: '+40% scrap magnet radius' },
+        { id: 'arc_lens', name: 'Arc Lens', tier: 'Rare', set: 'RIG', desc: '+18% bullet velocity' },
+        { id: 'void_cell', name: 'Void Cell', tier: 'Legendary', set: 'VOID', desc: 'VOID (2): +15% damage' },
+        { id: 'chrono_fuse', name: 'Chrono Fuse', tier: 'Mythic', set: 'VOID', desc: '-15% pulse cooldown' },
+        { id: 'null_fracture', name: 'Null Fracture', tier: 'Glitch', set: 'VOID', desc: 'Piercing shots through blocks' },
+        { id: 'omega_pact', name: 'Omega Pact', tier: 'Omega', set: 'OMEGA', desc: '+65% DMG, +45% rate, -25% HP' }
+      ];
+
+      function defaultMeta() {
+        return {
+          scrap: 0,
+          bestTime: null,
+          endings: [],
+          relics: {}, // id -> count
+          equipped: [null, null, null, null], // 3 rig slots + 1 omega slot
+          upgrades: { weapon: 0, hull: 0, magnet: 0, capacitor: 0 },
+          devKey: false
+        };
+      }
+
+      function normalizeMeta(raw) {
+        const base = defaultMeta();
+        if (!raw || typeof raw !== 'object') return base;
+        base.scrap = Number.isFinite(raw.scrap) ? Math.max(0, Math.floor(raw.scrap)) : 0;
+        base.bestTime = Number.isFinite(raw.bestTime) ? raw.bestTime : null;
+        base.endings = Array.isArray(raw.endings) ? raw.endings.filter((x) => typeof x === 'string') : [];
+        base.devKey = Boolean(raw.devKey);
+
+        if (raw.upgrades && typeof raw.upgrades === 'object') {
+          for (const k of Object.keys(base.upgrades)) {
+            const v = Number(raw.upgrades[k]);
+            base.upgrades[k] = Number.isFinite(v) ? Math.max(0, Math.min(20, Math.floor(v))) : 0;
+          }
+        }
+
+        if (raw.relics && typeof raw.relics === 'object') {
+          for (const def of RELIC_POOL) {
+            const c = Number(raw.relics[def.id]);
+            if (Number.isFinite(c) && c > 0) base.relics[def.id] = Math.floor(c);
+          }
+        }
+
+        if (Array.isArray(raw.equipped)) {
+          const seen = new Set();
+          for (let i = 0; i < 4; i++) {
+            const id = raw.equipped[i];
+            if (typeof id !== 'string') continue;
+            const def = RELIC_POOL.find((r) => r.id === id);
+            if (!def || !base.relics[id] || seen.has(id)) continue;
+            if (i === 3 && def.tier !== 'Omega') continue;
+            if (i < 3 && def.tier === 'Omega') continue;
+            base.equipped[i] = id;
+            seen.add(id);
+          }
+        }
+        return base;
+      }
+
+      let meta = defaultMeta();
+      try {
+        const saved = localStorage.getItem(SAVE_KEY);
+        if (saved) meta = normalizeMeta(JSON.parse(saved));
+      } catch {}
+
+      function saveMeta() {
+        try { localStorage.setItem(SAVE_KEY, JSON.stringify(meta)); } catch {}
+      }
+
+      function hasEquippedRelic(id) {
+        return meta.equipped.includes(id);
+      }
+
+      function getMasteryBadge() {
+        const relicCount = Object.keys(meta.relics).length;
+        const endCount = meta.endings.length;
+        if (endCount >= 3 && relicCount >= RELIC_POOL.length) return '300%';
+        if (endCount >= 2 && relicCount >= 5) return '200%';
+        if (endCount >= 1) return '100%';
+        return 'any%';
+      }
+
+      function computeBuildStats() {
+        const equippedDefs = meta.equipped
+          .map((id) => RELIC_POOL.find((r) => r.id === id))
+          .filter(Boolean);
+
+        const setCounts = {};
+        for (const r of equippedDefs) {
+          setCounts[r.set] = (setCounts[r.set] || 0) + 1;
+        }
+        const voidSynergy = (setCounts.VOID || 0) >= 2;
+        const omegaEquipped = Boolean(meta.equipped[3]);
+
+        // Rebalanced Overclock scaling with diminishing returns + heat throttle
+        const wLv = meta.upgrades.weapon || 0;
+        const weaponDmgFactor = 1 + 0.55 * (1 - Math.exp(-wLv * 0.34)) + wLv * 0.03;
+        const weaponRateFactor = 1 + 0.45 * (1 - Math.exp(-wLv * 0.30)) + wLv * 0.02;
+        const heatRatio = Math.min(1, (state.overclockHeat || 0) / 100);
+        const heatThrottle = state.overclockLockout > 0 ? 0.35 : (1 - heatRatio * 0.45);
+        const overclockPenalty = state.overclocked ? 0.82 : 1.0;
+
+        const baseHull = 100 + meta.upgrades.hull * 25 + (hasEquippedRelic('iron_plate') ? 20 : 0);
+        const maxHp = Math.max(45, Math.round(omegaEquipped ? baseHull * 0.75 : baseHull));
+        const dmgMult = weaponDmgFactor * heatThrottle * (omegaEquipped ? 1.65 : 1.0) * (voidSynergy ? 1.15 : 1.0);
+        const rateMult = weaponRateFactor * heatThrottle * overclockPenalty * (hasEquippedRelic('brass_coil') ? 1.1 : 1.0) * (omegaEquipped ? 1.45 : 1.0);
+        const bulletSpeedMult = hasEquippedRelic('arc_lens') ? 1.18 : 1.0;
+        const magnetRadius = 115 * Math.pow(1.28, meta.upgrades.magnet) * (hasEquippedRelic('siphon_core') ? 1.4 : 1.0);
+        const pulseCdMax = Math.max(0.75, 2.35 * Math.pow(0.85, meta.upgrades.capacitor) * (hasEquippedRelic('chrono_fuse') ? 0.85 : 1.0) * (state.overclocked ? 1.35 : 1.0));
+
+        return { maxHp, dmgMult, rateMult, bulletSpeedMult, magnetRadius, pulseCdMax, voidSynergy, omegaEquipped, heatRatio };
+      }
+
+      // =========================================================================
+      // 4. SIMULATION STATE & BOUNDED POOLS
+      // =========================================================================
+      const canvas = $('game-canvas');
+      const ctx = canvas ? canvas.getContext('2d') : null;
+
+      const WORLD_W = 1600;
+      const WORLD_H = 1100;
+      const MAX_PARTICLES = 180;
+      const MAX_BULLETS = 160;
+      const MAX_EBULLETS = 220;
+      const MAX_FLOATING = 48;
+
+      const SECTOR_MODS = [
+        { id: 'STD', label: 'STD', scrapMult: 1.0, hazardMult: 1.0 },
+        { id: 'SURGE', label: 'SURGE', scrapMult: 1.35, hazardMult: 1.25 },
+        { id: 'DENSE', label: 'DENSE', scrapMult: 1.5, hazardMult: 1.35 }
+      ];
+
+      const PVP_WEAPONS = {
+        none: { name: 'BARE RIG', dmg: 0, rate: 0, speed: 0, spread: 0, pellets: 0, color: '#8a99ad' },
+        scatter: { name: 'SCATTER', dmg: 11, rate: 1.9, speed: 560, spread: 0.22, pellets: 3, color: '#f5b041' },
+        pulse: { name: 'PULSE RIFLE', dmg: 15, rate: 5.2, speed: 700, spread: 0.04, pellets: 1, color: '#4be3c1' },
+        rail: { name: 'ARC RAIL', dmg: 34, rate: 1.25, speed: 940, spread: 0.01, pellets: 1, color: '#38bdf8' }
+      };
+
+      const state = {
+        mode: 'boot', // boot | play | pause | end
+        gameMode: 'solo', // solo | pvp
+        sector: 1,
+        maxSectors: 3,
+        sectorMod: SECTOR_MODS[0],
+        time: 0,
+        pureMode: false,
+        overclocked: false,
+        overclockHeat: 0,
+        overclockLockout: 0,
+        shake: 0,
+        hitstop: 0,
+        kills: 0,
+        selectedSlot: 0,
+        relicFilter: 'All',
+        cam: { x: 0, y: 0 },
+        player: {
+          x: WORLD_W / 2,
+          y: WORLD_H / 2,
+          vx: 0,
+          vy: 0,
+          r: 14,
+          hp: 100,
+          maxHp: 100,
+          shield: 0,
+          angle: 0,
+          fireCd: 0,
+          pulseCd: 0,
+          invuln: 0
+        },
+        pvp: {
+          localId: 'RIG-' + Math.random().toString(36).slice(2, 6).toUpperCase(),
+          weapon: 'none',
+          ammo: 0,
+          relic: null,
+          kills: 0,
+          deaths: 0,
+          respawnTimer: 0,
+          crates: [],
+          peers: new Map(),
+          bots: [],
+          dropTimer: 6,
+          syncTimer: 0,
+          feed: []
+        },
+        blocks: [],
+        shards: [],
+        beacons: [],
+        enemies: [],
+        boss: null,
+        bullets: [],
+        eBullets: [],
+        particles: [],
+        floaters: [],
+        pulses: []
+      };
+
+      function clearSimulationPools() {
+        state.blocks = [];
+        state.shards = [];
+        state.beacons = [];
+        state.enemies = [];
+        state.boss = null;
+        state.bullets = [];
+        state.eBullets = [];
+        state.particles = [];
+        state.floaters = [];
+        state.pulses = [];
+        state.pvp.crates = [];
+        state.pvp.bots = [];
+      }
+
+      function syncPlayerHullCap(allowHeal = false) {
+        const stats = computeBuildStats();
+        const oldMax = state.player.maxHp || stats.maxHp;
+        state.player.maxHp = stats.maxHp;
+        if (allowHeal && stats.maxHp > oldMax) {
+          state.player.hp += (stats.maxHp - oldMax);
+        }
+        state.player.hp = Math.min(state.player.hp, state.player.maxHp);
+      }
+
+      function spawnFloater(x, y, text, color = '#4be3c1') {
+        if (state.floaters.length >= MAX_FLOATING) state.floaters.shift();
+        state.floaters.push({ x, y, text, color, life: 0.9, maxLife: 0.9 });
+      }
+
+      function burst(x, y, color, count = 8, speed = 160) {
+        for (let i = 0; i < count; i++) {
+          if (state.particles.length >= MAX_PARTICLES) state.particles.shift();
+          const a = Math.random() * Math.PI * 2;
+          const s = (0.3 + Math.random() * 0.7) * speed;
+          state.particles.push({
+            x, y,
+            vx: Math.cos(a) * s,
+            vy: Math.sin(a) * s,
+            color,
+            size: 2 + Math.random() * 2.5,
+            life: 0.28 + Math.random() * 0.28
+          });
+        }
+      }
+
+      // =========================================================================
+      // 5. SOLO SECTOR GENERATION & 2-PHASE VAULT CORE BOSS
+      // =========================================================================
+      function buildSector(secNum) {
+        clearSimulationPools();
+        state.sector = secNum;
+        state.sectorMod = SECTOR_MODS[Math.floor(Math.random() * SECTOR_MODS.length)];
+
+        const p = state.player;
+        p.x = WORLD_W / 2;
+        p.y = WORLD_H / 2;
+        p.vx = 0;
+        p.vy = 0;
+        p.invuln = 1.0;
+        syncPlayerHullCap(false);
+
+        // Cover & destructible blocks
+        for (let i = 0; i < 26; i++) {
+          const w = 48 + Math.floor(Math.random() * 34);
+          const h = 28 + Math.floor(Math.random() * 18);
+          const x = 120 + Math.random() * (WORLD_W - 240 - w);
+          const y = 120 + Math.random() * (WORLD_H - 240 - h);
+          if (Math.hypot(x + w / 2 - p.x, y + h / 2 - p.y) < 150) continue;
+          state.blocks.push({
+            x, y, w, h,
+            hp: 40 + secNum * 15,
+            unstable: Math.random() < 0.24,
+            indestructible: false
+          });
+        }
+
+        // 3 Relay Beacons
+        const angles = [0.2, 2.3, 4.4];
+        for (let i = 0; i < 3; i++) {
+          const a = angles[i] + (Math.random() - 0.5) * 0.35;
+          const dist = 360 + Math.random() * 120;
+          state.beacons.push({
+            x: Math.max(120, Math.min(WORLD_W - 120, WORLD_W / 2 + Math.cos(a) * dist)),
+            y: Math.max(120, Math.min(WORLD_H - 120, WORLD_H / 2 + Math.sin(a) * dist)),
+            r: 26,
+            progress: 0,
+            active: false
+          });
+        }
+
+        // Initial sector drones
+        const count = 6 + secNum * 3;
+        for (let i = 0; i < count; i++) spawnEnemy(secNum);
+
+        toast(`SECTOR ${secNum}/${state.maxSectors} [${state.sectorMod.label}]`);
+      }
+
+      function spawnEnemy(secNum) {
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 320 + Math.random() * 320;
+        const x = Math.max(60, Math.min(WORLD_W - 60, state.player.x + Math.cos(angle) * dist));
+        const y = Math.max(60, Math.min(WORLD_H - 60, state.player.y + Math.sin(angle) * dist));
+        const shooter = Math.random() < 0.42;
+        state.enemies.push({
+          x, y, r: shooter ? 14 : 12,
+          hp: (shooter ? 36 : 28) * (1 + (secNum - 1) * 0.38) * state.sectorMod.hazardMult,
+          maxHp: (shooter ? 36 : 28) * (1 + (secNum - 1) * 0.38) * state.sectorMod.hazardMult,
+          speed: (shooter ? 92 : 125) * (1 + (secNum - 1) * 0.08),
+          shooter,
+          fireCd: 1.0 + Math.random() * 1.1
+        });
+      }
+
+      function spawnVaultBoss() {
+        if (state.boss) return;
+        state.boss = {
+          x: WORLD_W / 2,
+          y: 220,
+          r: 36,
+          hp: 650,
+          maxHp: 650,
+          phase: 1,
+          fireCd: 1.0,
+          pattern: 0
+        };
+        toast('VAULT CORE BREACHED — PHASE 1', 2600);
+        AudioEngine.relay();
+      }
+
+      function startNewRun() {
+        state.gameMode = 'solo';
+        state.mode = 'play';
+        state.time = 0;
+        state.kills = 0;
+        state.overclocked = false;
+        state.overclockHeat = 0;
+        state.overclockLockout = 0;
+        const stats = computeBuildStats();
+        state.player.maxHp = stats.maxHp;
+        state.player.hp = stats.maxHp;
+        state.player.shield = 0;
+        const btnPvp = $('btn-pvp');
+        if (btnPvp) { btnPvp.textContent = 'PVP: OFF'; btnPvp.classList.remove('active-pvp'); }
+        hideOverlay();
+        closeAllDrawers();
+        buildSector(1);
+        updateHud();
+      }
+
+      function endRun(title, reason, endingId = null) {
+        state.mode = 'end';
+        if (endingId && !meta.endings.includes(endingId)) {
+          meta.endings.push(endingId);
+        }
+        if (endingId && (meta.bestTime === null || state.time < meta.bestTime)) {
+          meta.bestTime = state.time;
+        }
+        saveMeta();
+        showOverlay(
+          title,
+          `${reason}<br /><br />Time: <b>${state.time.toFixed(1)}s</b> · Kills: <b>${state.kills}</b> · Mastery: <b>${getMasteryBadge()}</b>`,
+          [
+            { label: 'DROP-IN PVP', cls: 'btn', onClick: () => enterPvpArena() },
+            { label: 'NEW RUN', cls: 'btn primary', onClick: () => startNewRun() }
+          ]
+        );
+      }
+
+      // =========================================================================
+      // 6. DROP-IN / DROP-OUT MULTIPLAYER PVP ARENA (NO BATTLE ROYALE)
+      // =========================================================================
+      let pvpChannel = null;
+      try {
+        if ('BroadcastChannel' in window) pvpChannel = new BroadcastChannel(PVP_CHANNEL_NAME);
+      } catch {}
+
+      function pushPvpFeed(msg) {
+        state.pvp.feed.unshift({ text: msg, ttl: 5.5 });
+        if (state.pvp.feed.length > 4) state.pvp.feed.pop();
+        toast(msg, 1600);
+      }
+
+      function spawnPvpCrate() {
+        if (state.pvp.crates.length >= 16) state.pvp.crates.shift();
+        const keys = ['scatter', 'pulse', 'rail'];
+        const wKey = keys[Math.floor(Math.random() * keys.length)];
+        const hasShield = Math.random() < 0.35;
+        const relicDef = Math.random() < 0.45 ? RELIC_POOL[Math.floor(Math.random() * RELIC_POOL.length)] : null;
+        state.pvp.crates.push({
+          id: 'C-' + Math.random().toString(36).slice(2, 6),
+          x: 130 + Math.random() * (WORLD_W - 260),
+          y: 130 + Math.random() * (WORLD_H - 260),
+          r: 18,
+          hp: 30,
+          opened: false,
+          respawn: 0,
+          weapon: wKey,
+          ammo: wKey === 'rail' ? 12 : wKey === 'scatter' ? 24 : 45,
+          shield: hasShield ? 35 : 0,
+          relic: relicDef ? relicDef.id : null
+        });
+      }
+
+      function createPvpBot(callsign) {
+        return {
+          id: callsign,
+          x: 160 + Math.random() * (WORLD_W - 320),
+          y: 160 + Math.random() * (WORLD_H - 320),
+          r: 14,
+          hp: 100,
+          maxHp: 100,
+          angle: 0,
+          weapon: 'none',
+          ammo: 0,
+          fireCd: 0.7,
+          respawnTimer: 0
+        };
+      }
+
+      function resetLocalPvpLoadout(msg = null) {
+        state.pvp.weapon = 'none';
+        state.pvp.ammo = 0;
+        state.pvp.relic = null;
+        state.pvp.respawnTimer = 0;
+        state.player.maxHp = 100;
+        state.player.hp = 100;
+        state.player.shield = 0;
+        state.player.x = 200 + Math.random() * (WORLD_W - 400);
+        state.player.y = 200 + Math.random() * (WORLD_H - 400);
+        state.player.vx = 0;
+        state.player.vy = 0;
+        state.player.invuln = 1.0;
+        if (msg) pushPvpFeed(msg);
+      }
+
+      function broadcastPvp(type) {
+        if (!pvpChannel) return;
+        try {
+          pvpChannel.postMessage({
+            type,
+            id: state.pvp.localId,
+            x: state.player.x,
+            y: state.player.y,
+            angle: state.player.angle,
+            hp: state.player.hp,
+            weapon: state.pvp.weapon,
+            kills: state.pvp.kills,
+            ts: performance.now()
+          });
+        } catch {}
+      }
+
+      function enterPvpArena() {
+        clearSimulationPools();
+        state.gameMode = 'pvp';
+        state.mode = 'play';
+        state.overclocked = false;
+        state.overclockHeat = 0;
+        state.overclockLockout = 0;
+        state.pvp.kills = 0;
+        state.pvp.deaths = 0;
+        state.pvp.feed = [];
+        const btnPvp = $('btn-pvp');
+        if (btnPvp) { btnPvp.textContent = 'PVP: ON'; btnPvp.classList.add('active-pvp'); }
+        hideOverlay();
+        closeAllDrawers();
+
+        // Arena cover (persistent, no shrinking zone)
+        for (let i = 0; i < 16; i++) {
+          const w = 68, h = 34;
+          const x = 180 + ((i * 251) % (WORLD_W - 360));
+          const y = 160 + ((i * 197) % (WORLD_H - 320));
+          state.blocks.push({ x, y, w, h, hp: 9999, unstable: false, indestructible: true });
+        }
+
+        for (let i = 0; i < 12; i++) spawnPvpCrate();
+        for (let i = 0; i < 3; i++) {
+          const bot = createPvpBot(`RIVAL-${10 + i}`);
+          state.pvp.bots.push(bot);
+          pushPvpFeed(`${bot.id} joined the arena`);
+        }
+
+        resetLocalPvpLoadout(`${state.pvp.localId} spawned bare — open crates!`);
+        broadcastPvp('join');
+        updateHud();
+      }
+
+      function exitPvpArena() {
+        broadcastPvp('leave');
+        startNewRun();
+      }
+
+      if (pvpChannel) {
+        pvpChannel.onmessage = (ev) => {
+          const msg = ev.data;
+          if (!msg || !msg.id || msg.id === state.pvp.localId || state.gameMode !== 'pvp') return;
+          if (msg.type === 'leave') {
+            state.pvp.peers.delete(msg.id);
+            pushPvpFeed(`${msg.id} disconnected`);
+            return;
+          }
+          const existed = state.pvp.peers.has(msg.id);
+          state.pvp.peers.set(msg.id, { ...msg, lastSeen: performance.now() });
+          if (msg.type === 'join' || !existed) pushPvpFeed(`${msg.id} joined mid-match`);
+          if (msg.type === 'shot' && msg.weapon && PVP_WEAPONS[msg.weapon]) {
+            const w = PVP_WEAPONS[msg.weapon];
+            const pellets = w.pellets || 1;
+            for (let i = 0; i < pellets; i++) {
+              const a = (msg.angle || 0) + (Math.random() - 0.5) * w.spread;
+              if (state.eBullets.length >= MAX_EBULLETS) state.eBullets.shift();
+              state.eBullets.push({
+                x: msg.x, y: msg.y,
+                vx: Math.cos(a) * w.speed, vy: Math.sin(a) * w.speed,
+                life: 1.0, pvp: true, owner: msg.id, dmg: w.dmg
+              });
+            }
+          }
+        };
+      }
+
+      // =========================================================================
+      // 7. INPUT HANDLING (KEYBOARD, MOUSE, TWIN-STICK TOUCH + CLEANUP)
+      // =========================================================================
+      const keys = Object.create(null);
+      const pointer = { x: 0, y: 0, down: false, active: false };
+      const joy = { id: null, dx: 0, dy: 0 };
+      const aim = { id: null, dx: 0, dy: 0, firing: false };
+
+      function resetAllInputs() {
+        for (const k of Object.keys(keys)) delete keys[k];
+        pointer.down = false;
+        joy.id = null; joy.dx = 0; joy.dy = 0;
+        aim.id = null; aim.dx = 0; aim.dy = 0; aim.firing = false;
+        const jk = $('joy-knob');
+        const ak = $('aim-knob');
+        if (jk) jk.style.transform = 'translate(0px, 0px)';
+        if (ak) ak.style.transform = 'translate(0px, 0px)';
+      }
+
+      window.addEventListener('blur', resetAllInputs);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) resetAllInputs();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (document.activeElement && document.activeElement.tagName === 'INPUT') {
+          if (e.code === 'Escape') { closeAllDrawers(); document.activeElement.blur(); }
+          return;
+        }
+        keys[e.code] = true;
+        if (e.code === 'Space' && state.mode === 'play') { e.preventDefault(); triggerPulse(); }
+        if (e.code === 'KeyQ') toggleDrawer('drawer-relics');
+        if (e.code === 'KeyM') toggleDrawer('drawer-market');
+        if (e.code === 'KeyT') toggleDrawer('drawer-term');
+        if (e.code === 'KeyP') togglePause();
+        if (e.code === 'KeyV') {
+          if (state.gameMode === 'pvp') exitPvpArena();
+          else enterPvpArena();
+        }
+        if (e.code === 'Escape') closeAllDrawers();
+      });
+      window.addEventListener('keyup', (e) => { delete keys[e.code]; });
+
+      if (canvas) {
+        canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+        canvas.addEventListener('pointermove', (e) => {
+          const rect = canvas.getBoundingClientRect();
+          pointer.x = e.clientX - rect.left;
+          pointer.y = e.clientY - rect.top;
+          pointer.active = true;
+        });
+        canvas.addEventListener('pointerdown', (e) => {
+          if (e.button === 2) { triggerPulse(); return; }
+          pointer.down = true;
+          const rect = canvas.getBoundingClientRect();
+          pointer.x = e.clientX - rect.left;
+          pointer.y = e.clientY - rect.top;
+          pointer.active = true;
+        });
+        window.addEventListener('pointerup', () => { pointer.down = false; });
+        window.addEventListener('pointercancel', resetAllInputs);
+      }
+
+      function bindPad(padId, knobId, target, isAim = false) {
+        const pad = $(padId);
+        const knob = $(knobId);
+        if (!pad || !knob) return;
+        const maxR = 34;
+
+        const updateFromEvent = (e) => {
+          const rect = pad.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
+          let dx = e.clientX - cx;
+          let dy = e.clientY - cy;
+          const dist = Math.hypot(dx, dy);
+          if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+          target.dx = dx / maxR;
+          target.dy = dy / maxR;
+          if (isAim) target.firing = dist > 8;
+          knob.style.transform = `translate(${dx}px, ${dy}px)`;
+        };
+
+        pad.addEventListener('pointerdown', (e) => {
+          target.id = e.pointerId;
+          try { pad.setPointerCapture(e.pointerId); } catch {}
+          updateFromEvent(e);
+        });
+        pad.addEventListener('pointermove', (e) => {
+          if (e.pointerId === target.id) updateFromEvent(e);
+        });
+        const release = (e) => {
+          if (e.pointerId === target.id || e.type === 'pointercancel') {
+            target.id = null; target.dx = 0; target.dy = 0;
+            if (isAim) target.firing = false;
+            knob.style.transform = 'translate(0px, 0px)';
+          }
+        };
+        pad.addEventListener('pointerup', release);
+        pad.addEventListener('pointercancel', release);
+      }
+
+      bindPad('joy-pad', 'joy-knob', joy, false);
+      bindPad('aim-pad', 'aim-knob', aim, true);
+
+      const touchPulse = $('touch-pulse');
+      if (touchPulse) touchPulse.addEventListener('click', () => triggerPulse());
+
+      // =========================================================================
+      // 8. ACTIONS (FIRE, PULSE, DAMAGE)
+      // =========================================================================
+      function openPvpCrate(c) {
+        c.opened = true;
+        c.respawn = 14;
+        const wDef = PVP_WEAPONS[c.weapon] || PVP_WEAPONS.pulse;
+        state.pvp.weapon = c.weapon;
+        state.pvp.ammo = Math.min(120, state.pvp.ammo + c.ammo);
+        if (c.shield) state.player.shield = Math.min(60, state.player.shield + c.shield);
+        if (c.relic) state.pvp.relic = c.relic;
+        AudioEngine.pickup();
+        spawnFloater(c.x, c.y - 12, `${wDef.name} +${c.ammo}`, '#4be3c1');
+        pushPvpFeed(`Looted ${wDef.name}${c.shield ? ' +SHLD' : ''}${c.relic ? ' +RELIC' : ''}`);
+      }
+
+      function fireWeapon() {
+        const p = state.player;
+        if (p.fireCd > 0) return;
+
+        // PvP Mode: unarmed until looting a crate
+        if (state.gameMode === 'pvp') {
+          if (state.pvp.respawnTimer > 0) return;
+          const wDef = PVP_WEAPONS[state.pvp.weapon] || PVP_WEAPONS.none;
+          if (state.pvp.weapon === 'none' || state.pvp.ammo <= 0) {
+            p.fireCd = 0.28;
+            toast('NO WEAPON — OPEN A LOOT CRATE', 900);
+            return;
+          }
+          p.fireCd = 1 / wDef.rate;
+          state.pvp.ammo = Math.max(0, state.pvp.ammo - 1);
+          const relicBoost = state.pvp.relic === 'omega_pact' ? 1.45 : 1.0;
+          for (let i = 0; i < (wDef.pellets || 1); i++) {
+            const a = p.angle + (Math.random() - 0.5) * wDef.spread;
+            if (state.bullets.length >= MAX_BULLETS) state.bullets.shift();
+            state.bullets.push({
+              x: p.x, y: p.y,
+              vx: Math.cos(a) * wDef.speed, vy: Math.sin(a) * wDef.speed,
+              dmg: wDef.dmg * relicBoost, life: 1.05,
+              glitch: state.pvp.relic === 'null_fracture',
+              color: wDef.color
+            });
+          }
+          broadcastPvp('shot');
+          AudioEngine.shoot(state.pvp.relic === 'null_fracture');
+          return;
+        }
+
+        // Solo Mode with Overclock Heat & Lockout
+        if (state.overclockLockout > 0) { p.fireCd = 0.22; return; }
+        const stats = computeBuildStats();
+        const rate = stats.rateMult * (state.overclocked ? 1.25 : 1);
+        p.fireCd = Math.max(0.085, 0.24 / rate);
+
+        if (state.overclocked) {
+          state.overclockHeat = Math.min(100, state.overclockHeat + 6.5);
+          if (state.overclockHeat >= 100) {
+            state.overclockLockout = 2.4;
+            state.overclocked = false;
+            toast('OVERCLOCK THERMAL LOCKOUT (2.4s)');
+          }
+        }
+
+        const glitch = hasEquippedRelic('null_fracture');
+        const speed = 720 * stats.bulletSpeedMult;
+        const dmg = (14 + meta.upgrades.weapon * 3) * stats.dmgMult * (state.overclocked ? 1.18 : 1);
+        if (state.bullets.length >= MAX_BULLETS) state.bullets.shift();
+        state.bullets.push({
+          x: p.x, y: p.y,
+          vx: Math.cos(p.angle) * speed,
+          vy: Math.sin(p.angle) * speed,
+          dmg, life: 1.15, glitch,
+          color: glitch ? '#c084fc' : '#4be3c1'
+        });
+        AudioEngine.shoot(glitch);
+      }
+
+      function triggerPulse() {
+        if (state.mode !== 'play') return;
+        const p = state.player;
+        if (p.pulseCd > 0) return;
+        const stats = computeBuildStats();
+        p.pulseCd = stats.pulseCdMax;
+        state.pulses.push({ x: p.x, y: p.y, r: 12, maxR: 135, life: 0.28 });
+        state.shake = Math.max(state.shake, 7);
+        AudioEngine.pulse();
+
+        // Push enemies and clear nearby enemy bullets
+        state.eBullets = state.eBullets.filter((b) => Math.hypot(b.x - p.x, b.y - p.y) > 135);
+        for (const e of state.enemies) {
+          const d = Math.hypot(e.x - p.x, e.y - p.y);
+          if (d < 135 && d > 0) {
+            e.x += ((e.x - p.x) / d) * 42;
+            e.y += ((e.y - p.y) / d) * 42;
+            e.hp -= 18;
+          }
+        }
+      }
+
+      function damagePlayer(amount, owner = null) {
+        const p = state.player;
+        if (p.invuln > 0 || state.mode !== 'play') return;
+        if (state.gameMode === 'pvp' && state.pvp.respawnTimer > 0) return;
+
+        let dmg = amount;
+        if (p.shield > 0) {
+          const absorbed = Math.min(p.shield, dmg);
+          p.shield -= absorbed;
+          dmg -= absorbed;
+        }
+        p.hp = Math.max(0, p.hp - dmg);
+        p.invuln = 0.26;
+        state.shake = Math.max(state.shake, 6);
+        AudioEngine.hurt();
+        burst(p.x, p.y, '#ff6b6b', 6, 120);
+
+        if (p.hp <= 0) {
+          if (state.gameMode === 'pvp') {
+            state.pvp.deaths++;
+            state.pvp.respawnTimer = 4.0;
+            pushPvpFeed(`Eliminated by ${owner || 'RIVAL'} — respawn 4s`);
+          } else {
+            endRun('RIG DESTROYED', 'Signal lost inside the vault sector.');
+          }
+        }
+      }
+
+      // =========================================================================
+      // 9. FIXED-TIMESTEP UPDATE
+      // =========================================================================
+      function update(dt) {
+        if (state.mode !== 'play') return;
+        if (state.hitstop > 0) { state.hitstop = Math.max(0, state.hitstop - dt); return; }
+
+        state.time += dt;
+        state.shake = Math.max(0, state.shake - dt * 28);
+
+        // Overclock cooling & lockout
+        if (state.overclockLockout > 0) state.overclockLockout = Math.max(0, state.overclockLockout - dt);
+        const coolRate = state.overclocked ? 4 : 20;
+        state.overclockHeat = Math.max(0, state.overclockHeat - coolRate * dt);
+
+        const p = state.player;
+        const stats = computeBuildStats();
+        p.fireCd = Math.max(0, p.fireCd - dt);
+        p.pulseCd = Math.max(0, p.pulseCd - dt);
+        p.invuln = Math.max(0, p.invuln - dt);
+
+        // Movement (Keyboard + Left Touch Joystick)
+        let mx = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + joy.dx;
+        let my = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0) + joy.dy;
+        const mLen = Math.hypot(mx, my);
+        if (mLen > 1) { mx /= mLen; my /= mLen; }
+
+        if (!(state.gameMode === 'pvp' && state.pvp.respawnTimer > 0)) {
+          const speed = 255;
+          p.x = Math.max(p.r, Math.min(WORLD_W - p.r, p.x + mx * speed * dt));
+          p.y = Math.max(p.r, Math.min(WORLD_H - p.r, p.y + my * speed * dt));
+        }
+
+        // Camera follow
+        const vw = canvas ? canvas.clientWidth : 800;
+        const vh = canvas ? canvas.clientHeight : 600;
+        state.cam.x = Math.max(0, Math.min(Math.max(0, WORLD_W - vw), p.x - vw / 2));
+        state.cam.y = Math.max(0, Math.min(Math.max(0, WORLD_H - vh), p.y - vh / 2));
+
+        // Aiming (Right Touch Stick or Mouse)
+        if (aim.firing && Math.hypot(aim.dx, aim.dy) > 0.1) {
+          p.angle = Math.atan2(aim.dy, aim.dx);
+          fireWeapon();
+        } else if (pointer.active) {
+          p.angle = Math.atan2((pointer.y + state.cam.y) - p.y, (pointer.x + state.cam.x) - p.x);
+          if (pointer.down) fireWeapon();
+        }
+
+        // Player bullets (safe filter)
+        const nextBullets = [];
+        for (const b of state.bullets) {
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+          b.life -= dt;
+          if (b.life <= 0 || b.x < 0 || b.x > WORLD_W || b.y < 0 || b.y > WORLD_H) continue;
+
+          let hit = false;
+          for (let j = state.blocks.length - 1; j >= 0; j--) {
+            const bl = state.blocks[j];
+            if (b.x > bl.x && b.x < bl.x + bl.w && b.y > bl.y && b.y < bl.y + bl.h) {
+              if (!bl.indestructible) {
+                bl.hp -= b.dmg;
+                burst(b.x, b.y, bl.unstable ? '#f5b041' : '#8a99ad', 3, 90);
+                if (bl.hp <= 0) {
+                  state.shards.push({ x: bl.x + bl.w / 2, y: bl.y + bl.h / 2, val: 5 });
+                  state.blocks.splice(j, 1);
+                }
+              }
+              if (!b.glitch) { hit = true; break; }
+            }
+          }
+          if (hit) continue;
+
+          if (state.gameMode === 'pvp') {
+            for (const c of state.pvp.crates) {
+              if (!c.opened && Math.hypot(b.x - c.x, b.y - c.y) < c.r + 6) {
+                c.hp -= b.dmg;
+                hit = true;
+                burst(b.x, b.y, '#f5b041', 4, 120);
+                if (c.hp <= 0) openPvpCrate(c);
+                break;
+              }
+            }
+            if (hit) continue;
+
+            for (const bot of state.pvp.bots) {
+              if (bot.respawnTimer <= 0 && Math.hypot(b.x - bot.x, b.y - bot.y) < bot.r + 6) {
+                bot.hp -= b.dmg;
+                hit = true;
+                AudioEngine.hit();
+                burst(b.x, b.y, '#ff6b6b', 5, 130);
+                if (bot.hp <= 0) {
+                  bot.respawnTimer = 5.0;
+                  bot.weapon = 'none';
+                  bot.ammo = 0;
+                  state.pvp.kills++;
+                  pushPvpFeed(`${state.pvp.localId} eliminated ${bot.id}`);
+                }
+                break;
+              }
+            }
+            if (hit) continue;
+          } else {
+            for (const e of state.enemies) {
+              if (Math.hypot(b.x - e.x, b.y - e.y) < e.r + 5) {
+                e.hp -= b.dmg;
+                hit = true;
+                AudioEngine.hit();
+                burst(b.x, b.y, '#4be3c1', 4, 110);
+                break;
+              }
+            }
+            if (!hit && state.boss && Math.hypot(b.x - state.boss.x, b.y - state.boss.y) < state.boss.r + 6) {
+              state.boss.hp -= b.dmg;
+              hit = true;
+              AudioEngine.hit();
+              burst(b.x, b.y, '#f5b041', 4, 130);
+            }
+            if (hit) continue;
+          }
+          nextBullets.push(b);
+        }
+        state.bullets = nextBullets;
+
+        // Solo mode simulation
+        if (state.gameMode === 'solo') {
+          // Relays
+          let activeCount = 0;
+          for (const b of state.beacons) {
+            if (!b.active && Math.hypot(p.x - b.x, p.y - b.y) < b.r + 30) {
+              b.progress += dt * 0.55;
+              if (b.progress >= 1) {
+                b.active = true;
+                AudioEngine.relay();
+                spawnFloater(b.x, b.y - 18, 'RELAY ONLINE', '#4be3c1');
+                burst(b.x, b.y, '#4be3c1', 16, 180);
+              }
+            }
+            if (b.active) activeCount++;
+          }
+
+          if (activeCount >= 3) {
+            if (state.sector < state.maxSectors) {
+              buildSector(state.sector + 1);
+            } else if (!state.boss) {
+              spawnVaultBoss();
+            }
+          }
+
+          // Enemies (safe filter)
+          const nextEnemies = [];
+          for (const e of state.enemies) {
+            if (e.hp <= 0) {
+              state.kills++;
+              state.shards.push({ x: e.x, y: e.y, val: Math.round(8 * state.sectorMod.scrapMult) });
+              burst(e.x, e.y, '#ff6b6b', 10, 150);
+              continue;
+            }
+            const a = Math.atan2(p.y - e.y, p.x - e.x);
+            e.x += Math.cos(a) * e.speed * dt;
+            e.y += Math.sin(a) * e.speed * dt;
+            if (Math.hypot(p.x - e.x, p.y - e.y) < p.r + e.r) damagePlayer(12);
+            if (e.shooter) {
+              e.fireCd -= dt;
+              if (e.fireCd <= 0) {
+                e.fireCd = 1.65;
+                if (state.eBullets.length >= MAX_EBULLETS) state.eBullets.shift();
+                state.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260, life: 2.0, dmg: 10 });
+              }
+            }
+            nextEnemies.push(e);
+          }
+          state.enemies = nextEnemies;
+
+          // Keep a baseline threat alive
+          if (state.enemies.length < 4 + state.sector * 2 && !state.boss && Math.random() < dt * 0.4) {
+            spawnEnemy(state.sector);
+          }
+
+          // 2-Phase Vault Core Boss
+          if (state.boss) {
+            const boss = state.boss;
+            if (boss.phase === 1 && boss.hp <= boss.maxHp * 0.5) {
+              boss.phase = 2;
+              toast('VAULT CORE — PHASE 2 OVERDRIVE', 2400);
+              state.shake = 12;
+            }
+            boss.x = WORLD_W / 2 + Math.sin(state.time * (boss.phase === 2 ? 1.4 : 0.7)) * 220;
+            boss.fireCd -= dt;
+            if (boss.fireCd <= 0) {
+              boss.fireCd = boss.phase === 2 ? 0.58 : 0.95;
+              const spokes = boss.phase === 2 ? 10 : 6;
+              boss.pattern += 0.28;
+              for (let i = 0; i < spokes; i++) {
+                const a = boss.pattern + (i * Math.PI * 2) / spokes;
+                if (state.eBullets.length >= MAX_EBULLETS) state.eBullets.shift();
+                state.eBullets.push({ x: boss.x, y: boss.y, vx: Math.cos(a) * 250, vy: Math.sin(a) * 250, life: 3.0, dmg: 12 });
+              }
+            }
+            if (boss.hp <= 0) {
+              burst(boss.x, boss.y, '#f5b041', 36, 260);
+              meta.scrap += 120;
+              const endId = state.pureMode ? 'PURE_CORE' : 'CORE_BREACH';
+              endRun(state.pureMode ? 'PURE EXTRACTION' : 'CORE NEUTRALIZED', 'The Vault Core collapsed and telemetry uploaded.', endId);
+              return;
+            }
+          }
+
+          // Shards magnet
+          const nextShards = [];
+          for (const s of state.shards) {
+            const d = Math.hypot(p.x - s.x, p.y - s.y);
+            if (d < stats.magnetRadius && d > 1) {
+              s.x += ((p.x - s.x) / d) * 320 * dt;
+              s.y += ((p.y - s.y) / d) * 320 * dt;
+            }
+            if (d < p.r + 12) {
+              meta.scrap += s.val;
+              AudioEngine.pickup();
+              continue;
+            }
+            nextShards.push(s);
+          }
+          state.shards = nextShards;
+        } else {
+          // Drop-In / Drop-Out PvP Arena
+          const pvp = state.pvp;
+          if (pvp.respawnTimer > 0) {
+            pvp.respawnTimer = Math.max(0, pvp.respawnTimer - dt);
+            if (pvp.respawnTimer === 0) resetLocalPvpLoadout(`${pvp.localId} respawned bare — loot a crate`);
+          }
+
+          for (let i = pvp.crates.length - 1; i >= 0; i--) {
+            const c = pvp.crates[i];
+            if (c.opened) {
+              c.respawn -= dt;
+              if (c.respawn <= 0) { pvp.crates.splice(i, 1); spawnPvpCrate(); }
+            } else if (pvp.respawnTimer <= 0 && Math.hypot(p.x - c.x, p.y - c.y) < c.r + p.r + 8) {
+              openPvpCrate(c);
+            }
+          }
+
+          const nowMs = performance.now();
+          for (const [id, peer] of pvp.peers.entries()) {
+            if (nowMs - peer.lastSeen > 6000) {
+              pvp.peers.delete(id);
+              pushPvpFeed(`${id} dropped out`);
+            }
+          }
+
+          pvp.dropTimer -= dt;
+          if (pvp.dropTimer <= 0) {
+            pvp.dropTimer = 9 + Math.random() * 7;
+            if (pvp.bots.length < 5 && Math.random() < 0.65) {
+              const b = createPvpBot(`RIVAL-${Math.floor(10 + Math.random() * 89)}`);
+              pvp.bots.push(b);
+              pushPvpFeed(`${b.id} joined mid-match`);
+            } else if (pvp.bots.length > 2) {
+              const leaving = pvp.bots.pop();
+              pushPvpFeed(`${leaving.id} left the arena`);
+            }
+          }
+
+          for (const bot of pvp.bots) {
+            if (bot.respawnTimer > 0) {
+              bot.respawnTimer = Math.max(0, bot.respawnTimer - dt);
+              if (bot.respawnTimer === 0) {
+                bot.hp = bot.maxHp;
+                bot.x = 180 + Math.random() * (WORLD_W - 360);
+                bot.y = 180 + Math.random() * (WORLD_H - 360);
+              }
+              continue;
+            }
+            if (bot.weapon === 'none') {
+              const crate = pvp.crates.find((c) => !c.opened);
+              if (crate) {
+                const a = Math.atan2(crate.y - bot.y, crate.x - bot.x);
+                bot.x += Math.cos(a) * 145 * dt;
+                bot.y += Math.sin(a) * 145 * dt;
+                if (Math.hypot(bot.x - crate.x, bot.y - crate.y) < crate.r + bot.r + 6) {
+                  crate.opened = true; crate.respawn = 14;
+                  bot.weapon = crate.weapon; bot.ammo = 28;
+                }
+              }
+            } else {
+              const a = Math.atan2(p.y - bot.y, p.x - bot.x);
+              bot.angle = a;
+              const dist = Math.hypot(p.x - bot.x, p.y - bot.y);
+              if (dist > 220) {
+                bot.x += Math.cos(a) * 125 * dt;
+                bot.y += Math.sin(a) * 125 * dt;
+              }
+              bot.fireCd -= dt;
+              if (bot.fireCd <= 0 && dist < 560 && pvp.respawnTimer <= 0) {
+                bot.fireCd = 1.15;
+                bot.ammo = Math.max(0, bot.ammo - 1);
+                if (state.eBullets.length >= MAX_EBULLETS) state.eBullets.shift();
+                state.eBullets.push({ x: bot.x, y: bot.y, vx: Math.cos(a) * 390, vy: Math.sin(a) * 390, life: 1.25, pvp: true, owner: bot.id, dmg: 9 });
+                if (bot.ammo === 0) bot.weapon = 'none';
+              }
+            }
+          }
+
+          pvp.syncTimer -= dt;
+          if (pvp.syncTimer <= 0) { pvp.syncTimer = 0.14; broadcastPvp('state'); }
+
+          pvp.feed = pvp.feed.filter((item) => { item.ttl -= dt; return item.ttl > 0; });
+        }
+
+        // Enemy / PvP bullets
+        const nextEB = [];
+        for (const b of state.eBullets) {
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+          b.life -= dt;
+          if (b.life <= 0 || b.x < 0 || b.x > WORLD_W || b.y < 0 || b.y > WORLD_H) continue;
+          if (Math.hypot(p.x - b.x, p.y - b.y) < p.r + 4) {
+            damagePlayer(b.dmg || 10, b.owner || null);
+            continue;
+          }
+          nextEB.push(b);
+        }
+        state.eBullets = nextEB;
+
+        // Particles, Floaters, Pulses
+        state.particles = state.particles.filter((pt) => {
+          pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.life -= dt;
+          return pt.life > 0;
+        });
+        state.floaters = state.floaters.filter((f) => {
+          f.y -= 28 * dt; f.life -= dt;
+          return f.life > 0;
+        });
+        state.pulses = state.pulses.filter((pl) => {
+          pl.r += 420 * dt; pl.life -= dt;
+          return pl.life > 0;
+        });
+      }
+
+      // =========================================================================
+      // 10. RENDER
+      // =========================================================================
+      function resizeCanvas() {
+        if (!canvas) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+          canvas.width = Math.floor(w * dpr);
+          canvas.height = Math.floor(h * dpr);
+        }
+      }
+
+      function render() {
+        if (!ctx || !canvas) return;
+        resizeCanvas();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const vw = canvas.clientWidth;
+        const vh = canvas.clientHeight;
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.fillStyle = '#080b10';
+        ctx.fillRect(0, 0, vw, vh);
+
+        const sx = state.shake > 0 ? (Math.random() - 0.5) * state.shake : 0;
+        const sy = state.shake > 0 ? (Math.random() - 0.5) * state.shake : 0;
+        ctx.translate(-state.cam.x + sx, -state.cam.y + sy);
+
+        // Tactical grid
+        ctx.strokeStyle = 'rgba(75, 227, 193, 0.06)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x <= WORLD_W; x += 80) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, WORLD_H); ctx.stroke(); }
+        for (let y = 0; y <= WORLD_H; y += 80) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD_W, y); ctx.stroke(); }
+
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(0, 0, WORLD_W, WORLD_H);
+
+        // Blocks
+        for (const bl of state.blocks) {
+          ctx.fillStyle = bl.indestructible ? '#1e293b' : bl.unstable ? '#4a2b14' : '#263042';
+          ctx.fillRect(bl.x, bl.y, bl.w, bl.h);
+          ctx.strokeStyle = bl.unstable ? '#f5b041' : '#475569';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(bl.x, bl.y, bl.w, bl.h);
+        }
+
+        // Solo Beacons, Shards, Enemies, Boss
+        if (state.gameMode === 'solo') {
+          for (const b of state.beacons) {
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+            ctx.fillStyle = b.active ? 'rgba(75,227,193,0.22)' : 'rgba(56,189,248,0.1)';
+            ctx.fill();
+            ctx.strokeStyle = b.active ? '#4be3c1' : '#38bdf8';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            if (!b.active && b.progress > 0) {
+              ctx.beginPath();
+              ctx.arc(b.x, b.y, b.r + 6, -Math.PI / 2, -Math.PI / 2 + b.progress * Math.PI * 2);
+              ctx.strokeStyle = '#f5b041';
+              ctx.lineWidth = 3;
+              ctx.stroke();
+            }
+          }
+          for (const s of state.shards) {
+            ctx.fillStyle = '#f5b041';
+            ctx.fillRect(s.x - 3, s.y - 3, 6, 6);
+          }
+          for (const e of state.enemies) {
+            ctx.fillStyle = e.shooter ? '#c084fc' : '#ff6b6b';
+            ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.fill();
+          }
+          if (state.boss) {
+            const boss = state.boss;
+            ctx.fillStyle = boss.phase === 2 ? '#b91c1c' : '#d97706';
+            ctx.beginPath(); ctx.arc(boss.x, boss.y, boss.r, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
+            ctx.fillStyle = '#111827';
+            ctx.fillRect(boss.x - 45, boss.y - boss.r - 14, 90, 7);
+            ctx.fillStyle = '#4be3c1';
+            ctx.fillRect(boss.x - 45, boss.y - boss.r - 14, 90 * Math.max(0, boss.hp / boss.maxHp), 7);
+          }
+        } else {
+          // PvP Crates, Bots, Peers
+          for (const c of state.pvp.crates) {
+            ctx.fillStyle = c.opened ? '#1a202b' : '#3a2b14';
+            ctx.fillRect(c.x - c.r, c.y - c.r, c.r * 2, c.r * 2);
+            ctx.strokeStyle = c.opened ? '#394458' : '#f5b041';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(c.x - c.r, c.y - c.r, c.r * 2, c.r * 2);
+          }
+          for (const bot of state.pvp.bots) {
+            if (bot.respawnTimer > 0) continue;
+            ctx.save(); ctx.translate(bot.x, bot.y); ctx.rotate(bot.angle);
+            ctx.fillStyle = '#ff6b6b';
+            ctx.beginPath(); ctx.moveTo(15, 0); ctx.lineTo(-11, -10); ctx.lineTo(-6, 0); ctx.lineTo(-11, 10); ctx.closePath(); ctx.fill();
+            ctx.restore();
+          }
+          for (const peer of state.pvp.peers.values()) {
+            ctx.save(); ctx.translate(peer.x, peer.y); ctx.rotate(peer.angle || 0);
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath(); ctx.moveTo(15, 0); ctx.lineTo(-11, -10); ctx.lineTo(-6, 0); ctx.lineTo(-11, 10); ctx.closePath(); ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        // Pulses
+        for (const pl of state.pulses) {
+          ctx.beginPath(); ctx.arc(pl.x, pl.y, pl.r, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(75,227,193,${Math.max(0, pl.life / 0.28)})`;
+          ctx.lineWidth = 3; ctx.stroke();
+        }
+
+        // Player
+        const p = state.player;
+        if (!(state.gameMode === 'pvp' && state.pvp.respawnTimer > 0)) {
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.angle);
+          ctx.fillStyle = p.invuln > 0 ? '#9ff5e2' : '#e4ebf5';
+          ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(-12, -11); ctx.lineTo(-7, 0); ctx.lineTo(-12, 11); ctx.closePath(); ctx.fill();
+          if (p.shield > 0) {
+            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(0, 0, p.r + 5, 0, Math.PI * 2); ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // Bullets
+        for (const b of state.bullets) {
+          ctx.fillStyle = b.color || '#4be3c1';
+          ctx.fillRect(b.x - 3, b.y - 3, 6, 6);
+        }
+        for (const b of state.eBullets) {
+          ctx.fillStyle = b.pvp ? '#f5b041' : '#ff6b6b';
+          ctx.fillRect(b.x - 3, b.y - 3, 6, 6);
+        }
+
+        // Particles & Floaters
+        for (const pt of state.particles) {
+          ctx.fillStyle = pt.color;
+          ctx.fillRect(pt.x, pt.y, pt.size, pt.size);
+        }
+        ctx.font = 'bold 11px ui-monospace, monospace';
+        ctx.textAlign = 'center';
+        for (const f of state.floaters) {
+          ctx.fillStyle = f.color;
+          ctx.fillText(f.text, f.x, f.y);
+        }
+
+        ctx.restore();
+
+        // Screen-space PvP status strip
+        if (state.gameMode === 'pvp') {
+          ctx.save();
+          ctx.scale(dpr, dpr);
+          const wDef = PVP_WEAPONS[state.pvp.weapon] || PVP_WEAPONS.none;
+          ctx.fillStyle = 'rgba(14,17,22,0.82)';
+          ctx.fillRect(10, 10, 300, 24);
+          ctx.fillStyle = '#f5b041';
+          ctx.font = 'bold 11px ui-monospace, monospace';
+          ctx.textAlign = 'left';
+          const txt = state.pvp.respawnTimer > 0
+            ? `RESPAWN IN ${state.pvp.respawnTimer.toFixed(1)}s`
+            : `${wDef.name} | AMMO ${state.pvp.ammo} | SHLD ${Math.ceil(p.shield)} | K/D ${state.pvp.kills}/${state.pvp.deaths}`;
+          ctx.fillText(txt, 16, 26);
+
+          state.pvp.feed.forEach((item, idx) => {
+            ctx.fillStyle = 'rgba(21,25,34,0.84)';
+            ctx.fillRect(10, 40 + idx * 19, 310, 17);
+            ctx.fillStyle = '#4be3c1';
+            ctx.fillText(item.text, 16, 52 + idx * 19);
+          });
+          ctx.restore();
+        }
+      }
+
+      // =========================================================================
+      // 11. HUD, OVERLAY, DRAWERS (RELICS, MARKET, TERMINAL)
+      // =========================================================================
+      function updateHud() {
+        const set = (id, html) => { const el = $(id); if (el) el.innerHTML = html; };
+        const activeB = state.beacons.filter((b) => b.active).length;
+        set('hud-sec', `SEC <span>${state.sector}/${state.maxSectors}</span>`);
+        set('hud-hp', `HP <span>${Math.ceil(state.player.hp)}/${state.player.maxHp}</span>`);
+        set('hud-scrap', `SCRAP <span>${meta.scrap}</span>`);
+        set('hud-beacons', `RELAY <span>${activeB}/3</span>`);
+        set('hud-time', `T <span>${state.time.toFixed(1)}</span>`);
+        set('hud-mod', `MOD <span>${state.sectorMod.label}</span>`);
+        const heatPct = Math.round(state.overclockHeat || 0);
+        set('hud-heat', `HEAT <span>${state.overclockLockout > 0 ? 'LOCK' : heatPct + '%'}</span>`);
+        const roster = 1 + state.pvp.bots.length + state.pvp.peers.size;
+        set('hud-pvp', `PVP <span>${state.gameMode === 'pvp' ? roster + 'P' : 'OFF'}</span>`);
+      }
+
+      function showOverlay(title, bodyHtml, buttons) {
+        const ov = $('overlay');
+        if (!ov) return;
+        if ($('overlay-title')) $('overlay-title').textContent = title;
+        if ($('overlay-badge')) $('overlay-badge').textContent = getMasteryBadge();
+        if ($('overlay-body')) $('overlay-body').innerHTML = bodyHtml;
+        const actions = $('overlay-actions');
+        if (actions) {
+          actions.innerHTML = '';
+          for (const b of buttons) {
+            const el = document.createElement('button');
+            el.className = b.cls || 'btn';
+            el.textContent = b.label;
+            el.addEventListener('click', b.onClick);
+            actions.appendChild(el);
+          }
+        }
+        ov.classList.remove('hidden');
+      }
+
+      function hideOverlay() {
+        const ov = $('overlay');
+        if (ov) ov.classList.add('hidden');
+      }
+
+      function closeAllDrawers() {
+        ['drawer-relics', 'drawer-market', 'drawer-term'].forEach((id) => {
+          const el = $(id);
+          if (el) el.classList.add('hidden');
+        });
+      }
+
+      function toggleDrawer(id) {
+        const el = $(id);
+        if (!el) return;
+        const wasHidden = el.classList.contains('hidden');
+        closeAllDrawers();
+        if (wasHidden) {
+          el.classList.remove('hidden');
+          if (id === 'drawer-relics') renderRelicMenu();
+          if (id === 'drawer-market') renderMarket();
+          if (id === 'drawer-term') {
+            const inp = $('term-input');
+            if (inp) setTimeout(() => inp.focus(), 20);
+          }
+        }
+      }
+
+      function togglePause() {
+        if (state.mode === 'play') {
+          state.mode = 'pause';
+          showOverlay('PAUSED', 'Simulation halted. Drawers and loadout remain accessible.', [
+            { label: 'RESUME', cls: 'btn primary', onClick: () => { state.mode = 'play'; hideOverlay(); } }
+          ]);
+        } else if (state.mode === 'pause') {
+          state.mode = 'play';
+          hideOverlay();
+        }
+      }
+
+      function equipRelicToSlot(relicId, slotIdx) {
+        const def = RELIC_POOL.find((r) => r.id === relicId);
+        if (!def || !meta.relics[relicId]) return;
+        if (slotIdx === 3 && def.tier !== 'Omega') { toast('Slot 4 requires an OMEGA relic'); return; }
+        if (slotIdx < 3 && def.tier === 'Omega') { toast('OMEGA relics go in Core Slot 4'); return; }
+        for (let i = 0; i < 4; i++) {
+          if (meta.equipped[i] === relicId) meta.equipped[i] = null;
+        }
+        meta.equipped[slotIdx] = relicId;
+        syncPlayerHullCap(false);
+        saveMeta();
+        renderRelicMenu();
+      }
+
+      function renderRelicMenu() {
+        const slotsEl = $('relic-slots');
+        const statsEl = $('relic-stats');
+        const filtersEl = $('relic-filters');
+        const listEl = $('relic-list');
+        if (!slotsEl || !statsEl || !filtersEl || !listEl) return;
+
+        slotsEl.innerHTML = '';
+        for (let i = 0; i < 4; i++) {
+          const id = meta.equipped[i];
+          const def = RELIC_POOL.find((r) => r.id === id);
+          const card = document.createElement('div');
+          card.className = `slot-card ${state.selectedSlot === i ? 'selected' : ''} ${i === 3 ? 'omega' : ''}`;
+          card.innerHTML = `<b>${i === 3 ? 'OMEGA' : 'RIG ' + (i + 1)}</b><span>${def ? def.name : 'EMPTY'}</span>`;
+          card.addEventListener('click', () => {
+            if (state.selectedSlot === i && meta.equipped[i]) {
+              meta.equipped[i] = null;
+              syncPlayerHullCap(false);
+              saveMeta();
+            } else {
+              state.selectedSlot = i;
+            }
+            renderRelicMenu();
+          });
+          slotsEl.appendChild(card);
+        }
+
+        const st = computeBuildStats();
+        statsEl.innerHTML = `MAX HP: <b>${st.maxHp}</b> | DMG: <b>${st.dmgMult.toFixed(2)}x</b> | RATE: <b>${st.rateMult.toFixed(2)}x</b><br />VOID SYNERGY: <b>${st.voidSynergy ? 'ACTIVE' : 'OFF'}</b> | MASTERY: <b>${getMasteryBadge()}</b>`;
+
+        filtersEl.innerHTML = '';
+        for (const t of TIER_ORDER) {
+          const b = document.createElement('button');
+          b.className = `btn ${state.relicFilter === t ? 'active' : ''}`;
+          b.textContent = t;
+          b.addEventListener('click', () => { state.relicFilter = t; renderRelicMenu(); });
+          filtersEl.appendChild(b);
+        }
+
+        listEl.innerHTML = '';
+        for (const def of RELIC_POOL) {
+          if (state.relicFilter !== 'All' && def.tier !== state.relicFilter) continue;
+          const count = meta.relics[def.id] || 0;
+          const row = document.createElement('div');
+          row.className = `relic-item ${count === 0 ? 'locked' : ''}`;
+          row.innerHTML = `<div><b>${count ? def.name : '???'}</b> <span class="meta">[${def.tier}${count ? ' x' + count : ''}]</span><div class="meta">${def.desc}</div></div>`;
+          const btn = document.createElement('button');
+          btn.className = 'btn';
+          btn.textContent = meta.equipped.includes(def.id) ? 'EQUIPPED' : count ? 'EQUIP' : 'LOCKED';
+          btn.disabled = !count;
+          btn.addEventListener('click', () => equipRelicToSlot(def.id, def.tier === 'Omega' ? 3 : state.selectedSlot));
+          row.appendChild(btn);
+          listEl.appendChild(row);
+        }
+      }
+
+      function renderMarket() {
+        const body = $('market-body');
+        if (!body) return;
+        const upgrades = [
+          { key: 'weapon', label: 'Weapon Overclock', base: 20, step: 18 },
+          { key: 'hull', label: 'Hull Plating (+25 HP)', base: 25, step: 20 },
+          { key: 'magnet', label: 'Scrap Magnet', base: 18, step: 16 },
+          { key: 'capacitor', label: 'Pulse Capacitor', base: 22, step: 18 }
+        ];
+        body.innerHTML = '';
+        for (const u of upgrades) {
+          const lv = meta.upgrades[u.key] || 0;
+          const cost = u.base + lv * u.step;
+          const row = document.createElement('div');
+          row.className = 'market-row';
+          row.innerHTML = `<div><b>${u.label}</b><div class="meta">LV ${lv}</div></div>`;
+          const btn = document.createElement('button');
+          btn.className = 'btn primary';
+          btn.textContent = `${cost} SCRAP`;
+          btn.addEventListener('click', () => {
+            if (meta.scrap < cost) { toast('INSUFFICIENT SCRAP'); return; }
+            meta.scrap -= cost;
+            meta.upgrades[u.key] = lv + 1;
+            syncPlayerHullCap(true);
+            saveMeta();
+            renderMarket();
+            updateHud();
+            AudioEngine.pickup();
+          });
+          row.appendChild(btn);
+          body.appendChild(row);
+        }
+
+        // Relic Gacha Roll
+        const rollRow = document.createElement('div');
+        rollRow.className = 'market-row';
+        rollRow.innerHTML = `<div><b>Black Market Relic Roll</b><div class="meta">Random relic (includes Omega)</div></div>`;
+        const rollBtn = document.createElement('button');
+        rollBtn.className = 'btn primary';
+        rollBtn.textContent = '35 SCRAP';
+        rollBtn.addEventListener('click', () => {
+          if (meta.scrap < 35) { toast('NEED 35 SCRAP'); return; }
+          meta.scrap -= 35;
+          const def = RELIC_POOL[Math.floor(Math.random() * RELIC_POOL.length)];
+          meta.relics[def.id] = (meta.relics[def.id] || 0) + 1;
+          saveMeta();
+          toast(`ROLLED: ${def.name} [${def.tier}]`);
+          AudioEngine.relay();
+          updateHud();
+        });
+        rollRow.appendChild(rollBtn);
+        body.appendChild(rollRow);
+      }
+
+      function logTerm(msg) {
+        const el = $('term-log');
+        if (!el) return;
+        el.textContent += (el.textContent ? '\n' : '') + `> ${msg}`;
+        el.scrollTop = el.scrollHeight;
+      }
+
+      function runOpcode(raw) {
+        const cmd = String(raw || '').trim().toUpperCase();
+        if (!cmd) return;
+        if (cmd === 'DEVKEY') {
+          meta.devKey = true; meta.scrap += 100; saveMeta();
+          logTerm('DEVKEY ACCEPTED: +100 SCRAP');
+        } else if (cmd === 'OVERCLOCK') {
+          state.overclocked = !state.overclocked;
+          logTerm(`OVERCLOCK ${state.overclocked ? 'ENGAGED (HEAT ACTIVE)' : 'STANDBY'}`);
+        } else if (cmd === 'PVP') {
+          if (state.gameMode === 'pvp') exitPvpArena();
+          else enterPvpArena();
+          logTerm(`PVP ARENA ${state.gameMode === 'pvp' ? 'ENTERED' : 'EXITED'}`);
+        } else if (cmd === 'PURGE') {
+          state.enemies = []; state.eBullets = [];
+          logTerm('SECTOR PURGED.');
+        } else if (cmd === 'RITUAL') {
+          const omega = RELIC_POOL.find((r) => r.tier === 'Omega');
+          if (omega) meta.relics[omega.id] = (meta.relics[omega.id] || 0) + 1;
+          saveMeta();
+          logTerm('OMEGA RELIC BOUND.');
+        } else if (cmd === 'WIPE') {
+          meta = defaultMeta(); saveMeta();
+          logTerm('SAVE DATA WIPED.');
+        } else {
+          logTerm(`UNKNOWN OPCODE: ${cmd} (try DEVKEY, OVERCLOCK, PVP, PURGE, RITUAL, WIPE)`);
+        }
+        updateHud();
+      }
+
+      // Wire static buttons safely
+      const onClick = (id, fn) => { const el = $(id); if (el) el.addEventListener('click', fn); };
+      onClick('btn-start', () => startNewRun());
+      onClick('btn-start-pvp', () => enterPvpArena());
+      onClick('btn-pvp', () => { if (state.gameMode === 'pvp') exitPvpArena(); else enterPvpArena(); });
+      onClick('btn-relics', () => toggleDrawer('drawer-relics'));
+      onClick('btn-market', () => toggleDrawer('drawer-market'));
+      onClick('btn-term', () => toggleDrawer('drawer-term'));
+      onClick('btn-pure', (e) => {
+        state.pureMode = !state.pureMode;
+        e.currentTarget.classList.toggle('active', state.pureMode);
+        toast(`PURE MODE ${state.pureMode ? 'ON' : 'OFF'}`);
+      });
+      onClick('btn-mute', (e) => {
+        AudioEngine.muted = !AudioEngine.muted;
+        e.currentTarget.textContent = AudioEngine.muted ? 'MUTE' : 'SFX';
+      });
+      onClick('btn-pause', () => togglePause());
+      onClick('btn-restart', () => { if (state.gameMode === 'pvp') enterPvpArena(); else startNewRun(); });
+
+      document.querySelectorAll('[data-close]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const el = $(btn.getAttribute('data-close'));
+          if (el) el.classList.add('hidden');
+        });
+      });
+
+      const termForm = $('term-form');
+      if (termForm) {
+        termForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const inp = $('term-input');
+          if (!inp) return;
+          runOpcode(inp.value);
+          inp.value = '';
+        });
+      }
+
+      logTerm('SYS // 00:BOOT TERMINAL READY. TYPE OPCODE.');
+
+      // =========================================================================
+      // 12. FIXED-TIMESTEP LOOP (SINGLE RAF GUARD)
+      // =========================================================================
+      let lastTs = 0;
+      let acc = 0;
+      const STEP = 1 / 60;
+      let rafStarted = false;
+
+      function loop(ts) {
+        if (!lastTs) lastTs = ts;
+        const rawDt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
+        lastTs = ts;
+        acc += rawDt;
+        while (acc >= STEP) {
+          update(STEP);
+          acc -= STEP;
+        }
+        render();
+        updateHud();
+        requestAnimationFrame(loop);
+      }
+
+      window.addEventListener('load', () => {
+        if (!rafStarted) {
+          rafStarted = true;
+          updateHud();
+          requestAnimationFrame(loop);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
