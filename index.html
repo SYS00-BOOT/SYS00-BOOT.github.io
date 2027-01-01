@@ -4,17 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>SYS // 00:BOOT</title>
-  <script>
-    window.__firebase_config = JSON.stringify({
-      apiKey: "AIzaSyB_lKvTpACCt-yS9GBZHWl331EmXzyPdDM",
-      authDomain: "sys00boot.firebaseapp.com",
-      projectId: "sys00boot",
-      storageBucket: "sys00boot.firebasestorage.app",
-      messagingSenderId: "74851434721",
-      appId: "1:74851434721:web:076249842d6fffd622f7a0",
-      measurementId: "G-XTJ881E53W"
-    });
-  </script>
   <style>
     :root {
       --bg: #0a0d12;
@@ -60,6 +49,7 @@
       gap: 5px;
     }
 
+    /* Classic Desktop Bevel Utilities (#c0c0c0) */
     .bevel-out {
       background: var(--panel);
       border-top: 2px solid var(--panel-light);
@@ -123,6 +113,7 @@
       border-bottom-color: #450a0a;
     }
 
+    /* Top HUD Bar */
     #hud {
       display: flex;
       flex-wrap: wrap;
@@ -152,6 +143,7 @@
     .tag.danger span { color: #ff6b6b; }
     .tag.sky span { color: var(--sky); }
 
+    /* Main Stage */
     #stage-wrap {
       position: relative;
       flex: 1 1 auto;
@@ -168,6 +160,7 @@
       touch-action: none;
     }
 
+    /* Overlay (Boot / Pause / End) */
     #overlay {
       position: absolute;
       inset: 0;
@@ -180,7 +173,11 @@
     }
     #overlay.hidden { display: none; }
 
-    .modal { width: 100%; max-width: 470px; padding: 8px; }
+    .modal {
+      width: 100%;
+      max-width: 470px;
+      padding: 8px;
+    }
     .modal-title {
       background: linear-gradient(90deg, #000080, #008080);
       color: #fff;
@@ -192,9 +189,20 @@
       justify-content: space-between;
       align-items: center;
     }
-    .modal-body { font-size: 12px; line-height: 1.45; color: var(--ink); margin-bottom: 10px; }
-    .modal-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+    .modal-body {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: flex-end;
+    }
 
+    /* Bevel Drawers */
     .drawer {
       position: absolute;
       top: 8px;
@@ -220,65 +228,212 @@
       margin-bottom: 6px;
     }
 
-    .drawer-body { overflow-y: auto; padding-right: 2px; font-size: 11px; display: flex; flex-direction: column; gap: 6px; }
-    .slot-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+    .drawer-body {
+      overflow-y: auto;
+      padding-right: 2px;
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+
     .slot-card {
-      padding: 5px 3px; text-align: center; cursor: pointer; font-size: 10px;
-      border-top: 2px solid var(--panel-light); border-left: 2px solid var(--panel-light);
-      border-right: 2px solid var(--panel-shadow); border-bottom: 2px solid var(--panel-shadow);
-      background: #d4d4d4; color: var(--ink); min-height: 52px;
-      display: flex; flex-direction: column; justify-content: center; gap: 2px;
+      padding: 5px 3px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 10px;
+      border-top: 2px solid var(--panel-light);
+      border-left: 2px solid var(--panel-light);
+      border-right: 2px solid var(--panel-shadow);
+      border-bottom: 2px solid var(--panel-shadow);
+      background: #d4d4d4;
+      color: var(--ink);
+      min-height: 52px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
     }
     .slot-card.selected { outline: 2px solid #000080; background: #dbeafe; }
     .slot-card.omega { background: #fef3c7; border-color: #b45309; }
-    .filter-row { display: flex; flex-wrap: wrap; gap: 3px; }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+    }
     .filter-row .btn { font-size: 10px; padding: 2px 5px; }
-    .list-box { display: flex; flex-direction: column; gap: 4px; max-height: 220px; overflow-y: auto; }
-    .row-card { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 5px; background: #dcdcdc; border: 1px solid var(--panel-shadow); }
+
+    .list-box {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .row-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding: 5px;
+      background: #dcdcdc;
+      border: 1px solid var(--panel-shadow);
+    }
     .row-card.locked { opacity: 0.58; background: #b8b8b8; }
     .row-card .meta { font-size: 10px; color: var(--ink-dim); }
-    .field { display: flex; flex-direction: column; gap: 2px; }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
     .field label { font-size: 10px; font-weight: 700; color: var(--ink-dim); }
     .field input {
-      font-family: inherit; font-size: 12px; padding: 4px 6px; background: #fff; color: #000;
-      border-top: 2px solid var(--panel-shadow); border-left: 2px solid var(--panel-shadow);
-      border-right: 2px solid var(--panel-light); border-bottom: 2px solid var(--panel-light); outline: none;
+      font-family: inherit;
+      font-size: 12px;
+      padding: 4px 6px;
+      background: #fff;
+      color: #000;
+      border-top: 2px solid var(--panel-shadow);
+      border-left: 2px solid var(--panel-shadow);
+      border-right: 2px solid var(--panel-light);
+      border-bottom: 2px solid var(--panel-light);
+      outline: none;
     }
-    .term-log { height: 150px; overflow-y: auto; padding: 6px; font-size: 11px; line-height: 1.35; color: #6ee7b7; white-space: pre-wrap; word-break: break-word; }
+
+    .term-log {
+      height: 150px;
+      overflow-y: auto;
+      padding: 6px;
+      font-size: 11px;
+      line-height: 1.35;
+      color: #6ee7b7;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
     .term-form { display: flex; gap: 4px; }
     .term-input {
-      flex: 1; font-family: inherit; font-size: 12px; padding: 4px 6px;
-      border-top: 2px solid var(--panel-shadow); border-left: 2px solid var(--panel-shadow);
-      border-right: 2px solid var(--panel-light); border-bottom: 2px solid var(--panel-light);
-      background: #0d1117; color: #6ee7b7; outline: none;
+      flex: 1;
+      font-family: inherit;
+      font-size: 12px;
+      padding: 4px 6px;
+      border-top: 2px solid var(--panel-shadow);
+      border-left: 2px solid var(--panel-shadow);
+      border-right: 2px solid var(--panel-light);
+      border-bottom: 2px solid var(--panel-light);
+      background: #0d1117;
+      color: #6ee7b7;
+      outline: none;
     }
-    .board-table { width: 100%; border-collapse: collapse; font-size: 11px; background: #10141d; color: #e2e8f0; }
-    .board-table th, .board-table td { padding: 4px 5px; border: 1px solid #334155; text-align: left; }
+
+    .board-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      background: #10141d;
+      color: #e2e8f0;
+    }
+    .board-table th, .board-table td {
+      padding: 4px 5px;
+      border: 1px solid #334155;
+      text-align: left;
+    }
     .board-table th { background: #1e293b; color: #f5b041; }
     .dot-on { color: #4be3c1; font-weight: 700; }
     .dot-off { color: #64748b; }
 
+    /* Toast */
     #toast {
-      position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
-      background: rgba(12, 16, 24, 0.94); color: var(--neon); border: 1px solid var(--neon);
-      padding: 5px 10px; font-size: 11px; font-weight: 700; z-index: 40; pointer-events: none;
-      max-width: 92%; text-align: center;
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(12, 16, 24, 0.94);
+      color: var(--neon);
+      border: 1px solid var(--neon);
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      z-index: 40;
+      pointer-events: none;
+      max-width: 92%;
+      text-align: center;
     }
     #toast.hidden { display: none; }
 
-    #touch-ui { position: absolute; inset: 0; pointer-events: none; z-index: 20; display: none; }
-    @media (pointer: coarse), (max-width: 820px) { #touch-ui { display: block; } }
-    .pad { position: absolute; bottom: 16px; width: 104px; height: 104px; border-radius: 999px; background: rgba(15, 23, 42, 0.42); border: 2px solid rgba(75, 227, 193, 0.48); pointer-events: auto; touch-action: none; }
+    /* Mobile Twin-Stick Touch Controls */
+    #touch-ui {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+      display: none;
+    }
+    @media (pointer: coarse), (max-width: 820px) {
+      #touch-ui { display: block; }
+    }
+
+    .pad {
+      position: absolute;
+      bottom: 16px;
+      width: 104px;
+      height: 104px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.42);
+      border: 2px solid rgba(75, 227, 193, 0.48);
+      pointer-events: auto;
+      touch-action: none;
+    }
     #joy-pad { left: 14px; }
     #aim-pad { right: 14px; border-color: rgba(245, 176, 65, 0.58); }
-    .knob { position: absolute; left: 50%; top: 50%; width: 38px; height: 38px; margin-left: -19px; margin-top: -19px; border-radius: 999px; background: rgba(75, 227, 193, 0.72); border: 2px solid #fff; pointer-events: none; }
+
+    .knob {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 38px;
+      height: 38px;
+      margin-left: -19px;
+      margin-top: -19px;
+      border-radius: 999px;
+      background: rgba(75, 227, 193, 0.72);
+      border: 2px solid #fff;
+      pointer-events: none;
+    }
     #aim-knob { background: rgba(245, 176, 65, 0.72); }
-    #touch-open { position: absolute; right: 128px; bottom: 70px; pointer-events: auto; width: 58px; height: 36px; font-size: 10px; }
-    #touch-pulse { position: absolute; right: 128px; bottom: 24px; pointer-events: auto; width: 58px; height: 36px; font-size: 10px; }
+
+    #touch-open {
+      position: absolute;
+      right: 128px;
+      bottom: 70px;
+      pointer-events: auto;
+      width: 58px;
+      height: 36px;
+      font-size: 10px;
+    }
+
+    #touch-pulse {
+      position: absolute;
+      right: 128px;
+      bottom: 24px;
+      pointer-events: auto;
+      width: 58px;
+      height: 36px;
+      font-size: 10px;
+    }
   </style>
 </head>
 <body>
   <div id="app">
+    <!-- Top Classic Bevel HUD -->
     <div id="hud" class="bevel-out">
       <div class="hud-group">
         <div class="tag bevel-inset" id="hud-sec">SEC <span>1/3</span></div>
@@ -292,22 +447,24 @@
         <div class="tag bevel-inset sky" id="hud-pvp">PVP <span>OFF</span></div>
       </div>
       <div class="hud-group">
-        <button class="btn" id="btn-acct">ACCT</button>
-        <button class="btn" id="btn-board">BOARD</button>
-        <button class="btn" id="btn-pvp">PVP: OFF</button>
-        <button class="btn" id="btn-relics">RELICS</button>
-        <button class="btn" id="btn-market">MARKET</button>
-        <button class="btn" id="btn-term">TERM</button>
-        <button class="btn" id="btn-pure">PURE</button>
-        <button class="btn" id="btn-mute">SFX</button>
-        <button class="btn" id="btn-pause">PAUSE</button>
-        <button class="btn danger" id="btn-restart">RESET</button>
+        <button class="btn" id="btn-acct" title="Multiplayer Account Gate">ACCT</button>
+        <button class="btn" id="btn-board" title="PvP Leaderboard">BOARD</button>
+        <button class="btn" id="btn-pvp" title="Enter/Exit PvP Arena [V]">PVP: OFF</button>
+        <button class="btn" id="btn-relics" title="Relic Equipment [Q]">RELICS</button>
+        <button class="btn" id="btn-market" title="Black Market [M]">MARKET</button>
+        <button class="btn" id="btn-term" title="Terminal [T]">TERM</button>
+        <button class="btn" id="btn-pure" title="Toggle PURE modifier">PURE</button>
+        <button class="btn" id="btn-mute" title="Toggle Sound">SFX</button>
+        <button class="btn" id="btn-pause" title="Pause [P]">PAUSE</button>
+        <button class="btn danger" id="btn-restart" title="Quick Restart">RESET</button>
       </div>
     </div>
 
+    <!-- Main Canvas Stage -->
     <div id="stage-wrap" class="bevel-inset">
       <canvas id="game-canvas"></canvas>
 
+      <!-- Twin-Stick Mobile Touch Controls -->
       <div id="touch-ui">
         <div id="joy-pad" class="pad"><div id="joy-knob" class="knob"></div></div>
         <div id="aim-pad" class="pad"><div id="aim-knob" class="knob"></div></div>
@@ -315,26 +472,42 @@
         <button id="touch-pulse" class="btn primary">PULSE</button>
       </div>
 
+      <!-- Account Gate Drawer (Firebase Auth) -->
       <div id="drawer-acct" class="drawer bevel-out hidden">
-        <div class="drawer-header"><span>PVP ACCOUNT GATE</span><button class="btn" data-close="drawer-acct">X</button></div>
+        <div class="drawer-header">
+          <span>PVP ACCOUNT GATE</span>
+          <button class="btn" data-close="drawer-acct">X</button>
+        </div>
         <div class="drawer-body" id="acct-body"></div>
       </div>
 
+      <!-- Live PvP Leaderboard Drawer -->
       <div id="drawer-board" class="drawer bevel-out hidden">
-        <div class="drawer-header"><span>PVP LEADERBOARD</span><button class="btn" data-close="drawer-board">X</button></div>
+        <div class="drawer-header">
+          <span>PVP LEADERBOARD</span>
+          <button class="btn" data-close="drawer-board">X</button>
+        </div>
         <div class="drawer-body">
           <div style="overflow-x:auto;">
             <table class="board-table">
-              <thead><tr><th>STAT</th><th>CALLSIGN</th><th>K</th><th>D</th><th>K/D</th></tr></thead>
+              <thead>
+                <tr><th>STAT</th><th>CALLSIGN</th><th>K</th><th>D</th><th>K/D</th></tr>
+              </thead>
               <tbody id="board-rows"></tbody>
             </table>
           </div>
-          <div class="meta" style="color:#333; font-size:10px;">Real-time Firestore sync. Players inactive for 30s appear offline.</div>
+          <div class="meta" style="color:#333; font-size:10px;">
+            Real-time Firestore sync. Players inactive for 15s appear offline.
+          </div>
         </div>
       </div>
 
+      <!-- Relic Equipment Drawer [Q] -->
       <div id="drawer-relics" class="drawer bevel-out hidden">
-        <div class="drawer-header"><span>RELIC EQUIPMENT // [Q]</span><button class="btn" data-close="drawer-relics">X</button></div>
+        <div class="drawer-header">
+          <span>RELIC EQUIPMENT // [Q]</span>
+          <button class="btn" data-close="drawer-relics">X</button>
+        </div>
         <div class="drawer-body">
           <div class="slot-grid" id="relic-slots"></div>
           <div class="bevel-inset" id="relic-stats" style="padding:6px; font-size:10px; line-height:1.4;"></div>
@@ -343,13 +516,21 @@
         </div>
       </div>
 
+      <!-- Black Market Drawer [M] -->
       <div id="drawer-market" class="drawer bevel-out hidden">
-        <div class="drawer-header"><span>BLACK MARKET // [M]</span><button class="btn" data-close="drawer-market">X</button></div>
+        <div class="drawer-header">
+          <span>BLACK MARKET // [M]</span>
+          <button class="btn" data-close="drawer-market">X</button>
+        </div>
         <div class="drawer-body" id="market-body"></div>
       </div>
 
+      <!-- Terminal Drawer [T] -->
       <div id="drawer-term" class="drawer bevel-out hidden">
-        <div class="drawer-header"><span>SYS TERMINAL // [T]</span><button class="btn" data-close="drawer-term">X</button></div>
+        <div class="drawer-header">
+          <span>SYS TERMINAL // [T]</span>
+          <button class="btn" data-close="drawer-term">X</button>
+        </div>
         <div class="drawer-body">
           <div class="term-log bevel-inset" id="term-log"></div>
           <form class="term-form" id="term-form">
@@ -359,9 +540,13 @@
         </div>
       </div>
 
+      <!-- Center Overlay -->
       <div id="overlay">
         <div class="modal bevel-out">
-          <div class="modal-title"><span id="overlay-title">SYS // 00:BOOT</span><span id="overlay-badge">any%</span></div>
+          <div class="modal-title">
+            <span id="overlay-title">SYS // 00:BOOT</span>
+            <span id="overlay-badge">any%</span>
+          </div>
           <div class="modal-body" id="overlay-body">
             WASD / Arrows to move · Mouse to aim &amp; fire · <b>[E]</b> / tap <b>OPEN</b> for crates · Space / Right-Click for EMP Pulse.<br />
             Explore <b>5 enterable 2D buildings</b> (roofs fade on entry) and activate 3 Relays per sector to breach the 2-phase Vault Core.<br />
@@ -385,10 +570,10 @@
       getAuth,
       createUserWithEmailAndPassword,
       signInWithEmailAndPassword,
-      signInAnonymously,
       signOut,
       onAuthStateChanged,
-      signInWithCustomToken
+      signInWithCustomToken,
+      signInAnonymously
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
       getFirestore,
@@ -397,13 +582,15 @@
       setDoc,
       addDoc,
       collection,
-      getDocs,
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     (() => {
       'use strict';
 
+      // =========================================================================
+      // 1. SAFE DOM & ERROR GUARDS
+      // =========================================================================
       const $ = (id) => document.getElementById(id);
 
       let toastTimer = null;
@@ -424,6 +611,9 @@
         toast(`ASYNC: ${reason}`, 3500);
       });
 
+      // =========================================================================
+      // 2. WEB AUDIO SYNTHESIS (NULL-SAFE)
+      // =========================================================================
       const AudioEngine = {
         ctx: null,
         muted: false,
@@ -466,10 +656,37 @@
         relay() { this.beep(520, 0.18, 'triangle', 0.05, 320); }
       };
 
+      // =========================================================================
+      // 3. CONSTANTS, RELICS & LOCALSTORAGE META
+      // =========================================================================
       const SAVE_KEY = 'sys_00_boot_save_v5';
-      const CALLSIGN_CACHE_KEY = 'sys_00_boot_callsigns_v1';
+      const CALLSIGN_KEY = 'sys_00_boot_callsign_v1';
       const TIER_ORDER = ['All', 'Common', 'Rare', 'Legendary', 'Omega'];
-      const CRATE_REGEN_MS = 5 * 60 * 1000;
+      const CRATE_REGEN_MS = 5 * 60 * 1000; // 300,000 ms (5 minutes)
+
+      function normalizeCallsign(raw, fallback = 'PILOT-01') {
+        const cleaned = String(raw || '')
+          .trim()
+          .toUpperCase()
+          .replace(/[^A-Z0-9_-]/g, '')
+          .slice(0, 14);
+        return cleaned.length >= 2 ? cleaned : fallback;
+      }
+
+      function loadSavedCallsign() {
+        try {
+          const saved = localStorage.getItem(CALLSIGN_KEY);
+          if (saved) return normalizeCallsign(saved, 'PILOT-01');
+        } catch {}
+        return 'PILOT-01';
+      }
+
+      function saveCallsignLocal(raw) {
+        const clean = normalizeCallsign(raw, '');
+        if (!clean) return null;
+        try { localStorage.setItem(CALLSIGN_KEY, clean); } catch {}
+        return clean;
+      }
 
       const RELIC_POOL = [
         { id: 'brass_coil', name: 'Brass Coil', tier: 'Common', set: 'RIG', desc: '+10% fire rate' },
@@ -559,6 +776,9 @@
         return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
       }
 
+      // =========================================================================
+      // 4. FIREBASE INIT & ACCOUNT-GATED PVP STATE (GRACEFUL FALLBACK)
+      // =========================================================================
       const appId = typeof window.__app_id !== 'undefined' ? window.__app_id : 'sys-00-boot';
       let fbApp = null;
       let fbAuth = null;
@@ -592,91 +812,96 @@
 
       const authState = {
         user: null,
-        profile: { callsign: 'OPERATOR', kills: 0, deaths: 0, cratesBreached: 0, bestStreak: 0, updatedAt: 0 },
-        pendingCallsign: '',
+        localUid: (() => {
+          try {
+            const k = 'sys_00_boot_uid_v1';
+            let u = sessionStorage.getItem(k);
+            if (!u) {
+              u = 'local_' + Math.random().toString(36).slice(2, 10);
+              sessionStorage.setItem(k, u);
+            }
+            return u;
+          } catch {
+            return 'local_' + Math.random().toString(36).slice(2, 10);
+          }
+        })(),
+        profile: {
+          callsign: loadSavedCallsign(),
+          kills: 0,
+          deaths: 0,
+          cratesBreached: 0,
+          bestStreak: 0,
+          updatedAt: 0
+        },
         streak: 0,
         unsubs: [],
-        seenShots: new Set()
+        seenShots: new Set(),
+        seenHits: new Set(),
+        lanChannel: null
       };
+
+      function getActiveUid() {
+        return (authState.user && authState.user.uid) || authState.localUid;
+      }
+
+      async function ensureMultiplayerAuth() {
+        if (!fbAvailable || !fbAuth) return null;
+        if (fbAuth.currentUser) return fbAuth.currentUser;
+        try {
+          const cred = await signInAnonymously(fbAuth);
+          return cred.user || null;
+        } catch {
+          return null;
+        }
+      }
 
       function clearPvpListeners() {
         for (const u of authState.unsubs) {
           try { if (typeof u === 'function') u(); } catch {}
         }
         authState.unsubs = [];
-      }
-
-      function getCachedCallsign(uid) {
-        if (!uid) return '';
-        try {
-          const raw = JSON.parse(localStorage.getItem(CALLSIGN_CACHE_KEY) || '{}');
-          const clean = normalizeCallsignKey(raw[uid] || '');
-          return clean && clean !== 'OPERATOR' ? clean : '';
-        } catch {
-          return '';
+        if (authState.lanChannel) {
+          try { authState.lanChannel.close(); } catch {}
+          authState.lanChannel = null;
         }
       }
 
-      function setCachedCallsign(uid, callsign) {
-        if (!uid) return;
-        const clean = normalizeCallsignKey(callsign);
-        if (!clean || clean === 'OPERATOR') return;
-        try {
-          const raw = JSON.parse(localStorage.getItem(CALLSIGN_CACHE_KEY) || '{}');
-          raw[uid] = clean;
-          localStorage.setItem(CALLSIGN_CACHE_KEY, JSON.stringify(raw));
-        } catch {}
-      }
-
       async function loadUserProfile(user) {
-        if (!fbDb || !user) return;
+        const localCallsign = loadSavedCallsign();
+        if (!fbDb || !user) {
+          authState.profile.callsign = localCallsign;
+          return;
+        }
         try {
           const ref = doc(fbDb, 'artifacts', appId, 'users', user.uid, 'profile', 'main');
           const snap = await getDoc(ref);
-          const inputCallsign = normalizeCallsignKey($('acct-call')?.value || '');
-          const cachedCallsign = getCachedCallsign(user.uid);
-          const currentCallsign = normalizeCallsignKey(authState.profile.callsign);
-          const activeCallsign = currentCallsign && currentCallsign !== 'OPERATOR' ? currentCallsign : '';
-          const chosenCallsign = authState.pendingCallsign || activeCallsign || inputCallsign || cachedCallsign;
-          const fallbackName = chosenCallsign
-            || (user.isAnonymous ? 'GUEST' : (normalizeCallsignKey(user.email?.split('@')[0]) || 'OP'));
           if (snap.exists()) {
             const d = snap.data();
-            const rawStored = normalizeCallsignKey(d.callsign);
-            const isDefaultOperator = !rawStored || rawStored === 'OPERATOR';
-            const resolvedCallsign = String(
-              chosenCallsign || (!isDefaultOperator ? rawStored : fallbackName)
-            ).slice(0, 14).toUpperCase();
+            const remoteCallsign = d.callsign ? normalizeCallsign(d.callsign, '') : '';
             authState.profile = {
-              callsign: resolvedCallsign,
+              callsign: remoteCallsign || localCallsign,
               kills: Number(d.kills) || 0,
               deaths: Number(d.deaths) || 0,
               cratesBreached: Number(d.cratesBreached) || 0,
               bestStreak: Number(d.bestStreak) || 0,
               updatedAt: Number(d.updatedAt) || Date.now()
             };
-            setCachedCallsign(user.uid, resolvedCallsign);
-            if (chosenCallsign || isDefaultOperator) {
-              authState.pendingCallsign = '';
-              await saveUserProfile();
-            }
           } else {
-            const resolvedCallsign = String(fallbackName).slice(0, 14).toUpperCase();
             authState.profile = {
-              callsign: resolvedCallsign,
+              callsign: localCallsign,
               kills: 0, deaths: 0, cratesBreached: 0, bestStreak: 0, updatedAt: Date.now()
             };
-            setCachedCallsign(user.uid, resolvedCallsign);
-            authState.pendingCallsign = '';
             await setDoc(ref, authState.profile, { merge: true });
           }
         } catch (err) {
+          authState.profile.callsign = localCallsign;
           toast(`PROFILE: ${err.message || 'Load failed'}`);
         }
         renderAccountDrawer();
       }
 
       async function saveUserProfile() {
+        saveCallsignLocal(authState.profile.callsign);
         if (!fbDb || !authState.user) return;
         try {
           authState.profile.updatedAt = Date.now();
@@ -685,59 +910,29 @@
         } catch {}
       }
 
-      function normalizeCallsignKey(raw) {
-        return String(raw || '')
-          .trim()
-          .toUpperCase()
-          .replace(/[^A-Z0-9_-]/g, '')
-          .slice(0, 14);
+      if (fbAvailable && fbAuth) {
+        onAuthStateChanged(fbAuth, async (user) => {
+          authState.user = user || null;
+          if (user) {
+            await loadUserProfile(user);
+            if (state.gameMode === 'pvp') {
+              await publishLocalPvpState();
+            }
+          } else {
+            authState.profile.callsign = loadSavedCallsign();
+            clearPvpListeners();
+            if (state.gameMode === 'pvp') {
+              startNewRun();
+              toast('Signed out — returned to Solo mode');
+            }
+            renderAccountDrawer();
+          }
+        });
       }
 
-      async function claimUniqueCallsign(callsign, uid) {
-        const clean = normalizeCallsignKey(callsign);
-        if (!clean || clean.length < 2) {
-          return { ok: false, error: 'Callsign must be at least 2 characters (A-Z, 0-9, _, -).' };
-        }
-        if (!fbDb || !uid) return { ok: true, callsign: clean };
-
-        try {
-          const registryId = clean.toLowerCase();
-          const regRef = doc(fbDb, 'artifacts', appId, 'public', 'data', 'pvp_callsigns', registryId);
-          const snap = await getDoc(regRef);
-          if (snap.exists()) {
-            const ownerUid = snap.data()?.uid;
-            if (ownerUid && ownerUid !== uid) {
-              return { ok: false, error: `Callsign "${clean}" is already taken.` };
-            }
-          }
-
-          // Fallback scan across pvp_players in case older accounts predated pvp_callsigns
-          const playersSnap = await getDocs(collection(fbDb, 'artifacts', appId, 'public', 'data', 'pvp_players'));
-          let taken = false;
-          playersSnap.forEach((d) => {
-            const data = d.data();
-            if (!data) return;
-            const existingKey = normalizeCallsignKey(data.callsign).toLowerCase();
-            if (existingKey && existingKey === registryId && data.uid && data.uid !== uid) {
-              taken = true;
-            }
-          });
-          if (taken) {
-            return { ok: false, error: `Callsign "${clean}" is already taken.` };
-          }
-
-          await setDoc(regRef, {
-            callsign: clean,
-            uid,
-            updatedAt: Date.now()
-          }, { merge: true });
-
-          return { ok: true, callsign: clean };
-        } catch (err) {
-          return { ok: false, error: err?.message || 'Could not verify callsign uniqueness.' };
-        }
-      }
-
+      // =========================================================================
+      // 5. SIMULATION STATE, 2D BUILDINGS & BOUNDED POOLS
+      // =========================================================================
       const canvas = $('game-canvas');
       const ctx = canvas ? canvas.getContext('2d') : null;
 
@@ -750,7 +945,7 @@
       const MAX_EBULLETS = 220;
       const MAX_ENEMIES = 34;
       const MAX_FLOATING = 48;
-      const STALE_PLAYER_MS = 30000;
+      const STALE_PLAYER_MS = 15000;
 
       const SECTOR_MODS = [
         { id: 'STD', label: 'STD', scrapMult: 1.0, hazardMult: 1.0 },
@@ -822,65 +1017,6 @@
         pulses: []
       };
 
-      async function publishLocalPvpState() {
-        if (!fbDb || !authState.user || state.gameMode !== 'pvp') return;
-        const p = state.player;
-        const ref = doc(fbDb, 'artifacts', appId, 'public', 'data', 'pvp_players', authState.user.uid);
-        try {
-          const safeCallsign = normalizeCallsignKey(authState.profile.callsign)
-            || getCachedCallsign(authState.user.uid)
-            || 'OP';
-          await setDoc(ref, {
-            uid: authState.user.uid,
-            callsign: safeCallsign,
-            x: Number.isFinite(p.x) ? Math.round(p.x) : Math.round(WORLD_W / 2),
-            y: Number.isFinite(p.y) ? Math.round(p.y) : Math.round(WORLD_H / 2 + 235),
-            angle: Number.isFinite(p.angle) ? Number(p.angle.toFixed(2)) : 0,
-            hp: Number.isFinite(p.hp) ? Math.round(p.hp) : 100,
-            weapon: state.pvp.weapon || 'none',
-            kills: Number(authState.profile.kills) || 0,
-            deaths: Number(authState.profile.deaths) || 0,
-            alive: state.pvp.respawnTimer <= 0,
-            updatedAt: Date.now()
-          }, { merge: true });
-        } catch {}
-      }
-
-      if (fbAvailable && fbAuth) {
-        onAuthStateChanged(fbAuth, async (user) => {
-          authState.user = user || null;
-          if (user) {
-            const inputCallsign = normalizeCallsignKey($('acct-call')?.value || '');
-            const cachedCallsign = getCachedCallsign(user.uid);
-            const currentCallsign = normalizeCallsignKey(authState.profile.callsign);
-            if (currentCallsign && currentCallsign !== 'OPERATOR' && !authState.pendingCallsign) {
-              authState.pendingCallsign = currentCallsign;
-            } else if (inputCallsign && !authState.pendingCallsign) {
-              authState.pendingCallsign = inputCallsign;
-            } else if (cachedCallsign && !authState.pendingCallsign) {
-              authState.pendingCallsign = cachedCallsign;
-            }
-            await loadUserProfile(user);
-            if (authState.profile.callsign === 'OPERATOR' && !user.isAnonymous && user.email) {
-              authState.profile.callsign = normalizeCallsignKey(user.email.split('@')[0]) || 'OP';
-              setCachedCallsign(user.uid, authState.profile.callsign);
-              await saveUserProfile();
-              renderAccountDrawer();
-            }
-            if (state.gameMode === 'pvp') {
-              try { await publishLocalPvpState(); } catch {}
-            }
-          } else {
-            clearPvpListeners();
-            if (state.gameMode === 'pvp') {
-              startNewRun();
-              toast('Signed out — returned to Solo mode');
-            }
-            renderAccountDrawer();
-          }
-        });
-      }
-
       function buildWorldBuildings() {
         state.buildings = [];
         state.wallColliders = [];
@@ -890,10 +1026,16 @@
         const weaponKeys = ['scatter', 'pulse', 'rail'];
 
         for (const def of BUILDING_DEFS) {
-          const b = { ...def, roofAlpha: 1.0, doorRect: null };
+          const b = {
+            ...def,
+            roofAlpha: 1.0,
+            doorRect: null
+          };
+
           const cx = def.x + def.w / 2;
           const cy = def.y + def.h / 2;
 
+          // Top wall
           if (def.doorSide === 'north') {
             const seg = (def.w - DOOR_W) / 2;
             state.wallColliders.push({ x: def.x, y: def.y, w: seg, h: WALL_T, buildingId: def.id });
@@ -903,6 +1045,7 @@
             state.wallColliders.push({ x: def.x, y: def.y, w: def.w, h: WALL_T, buildingId: def.id });
           }
 
+          // Bottom wall
           if (def.doorSide === 'south') {
             const seg = (def.w - DOOR_W) / 2;
             state.wallColliders.push({ x: def.x, y: def.y + def.h - WALL_T, w: seg, h: WALL_T, buildingId: def.id });
@@ -912,14 +1055,17 @@
             state.wallColliders.push({ x: def.x, y: def.y + def.h - WALL_T, w: def.w, h: WALL_T, buildingId: def.id });
           }
 
+          // Left & right walls
           state.wallColliders.push({ x: def.x, y: def.y + WALL_T, w: WALL_T, h: def.h - WALL_T * 2, buildingId: def.id });
           state.wallColliders.push({ x: def.x + def.w - WALL_T, y: def.y + WALL_T, w: WALL_T, h: def.h - WALL_T * 2, buildingId: def.id });
 
+          // Interior props (tables/racks)
           state.interiorProps.push(
             { x: def.x + 56, y: cy - 28, w: 68, h: 24, color: '#334155' },
             { x: def.x + def.w - 124, y: cy + 8, w: 68, h: 24, color: '#334155' }
           );
 
+          // 2 loot crates inside each building
           const crateSpots = [
             { x: def.x + 92, y: def.y + 84 },
             { x: def.x + def.w - 92, y: def.y + def.h - 84 }
@@ -929,7 +1075,10 @@
             state.lootCrates.push({
               id: `${def.id}_crate_${idx}`,
               buildingId: def.id,
-              x: sp.x, y: sp.y, r: 17, openedAt: 0,
+              x: sp.x,
+              y: sp.y,
+              r: 17,
+              openedAt: 0,
               weapon: wKey,
               ammo: wKey === 'rail' ? 14 : wKey === 'scatter' ? 28 : 48,
               scrap: 24 + state.sector * 8,
@@ -940,16 +1089,26 @@
           state.buildings.push(b);
         }
 
+        // Exterior loot crates
         const extSpots = [
-          { x: 900, y: 310 }, { x: 1500, y: 310 },
-          { x: 900, y: 1490 }, { x: 1500, y: 1490 }
+          { x: 900, y: 310 },
+          { x: 1500, y: 310 },
+          { x: 900, y: 1490 },
+          { x: 1500, y: 1490 }
         ];
         extSpots.forEach((sp, idx) => {
           const wKey = weaponKeys[idx % weaponKeys.length];
           state.lootCrates.push({
-            id: `ext_crate_${idx}`, buildingId: null,
-            x: sp.x, y: sp.y, r: 17, openedAt: 0,
-            weapon: wKey, ammo: 24, scrap: 20, heal: 15
+            id: `ext_crate_${idx}`,
+            buildingId: null,
+            x: sp.x,
+            y: sp.y,
+            r: 17,
+            openedAt: 0,
+            weapon: wKey,
+            ammo: 24,
+            scrap: 20,
+            heal: 15
           });
         });
       }
@@ -977,6 +1136,7 @@
         const voidSynergy = (setCounts.VOID || 0) >= 2;
         const omegaEquipped = Boolean(meta.equipped[3]);
 
+        // Rebalanced Overclock with exponential diminishing returns + heat throttle
         const wLv = meta.upgrades.weapon || 0;
         const weaponDmgFactor = 1 + 0.55 * (1 - Math.exp(-wLv * 0.34)) + wLv * 0.03;
         const weaponRateFactor = 1 + 0.45 * (1 - Math.exp(-wLv * 0.30)) + wLv * 0.02;
@@ -1034,6 +1194,9 @@
         }
       }
 
+      // =========================================================================
+      // 6. SOLO MODE SECTORS, CRATE BREACHING & 2-PHASE VAULT CORE
+      // =========================================================================
       function buildSector(secNum) {
         clearSimulationPools();
         buildWorldBuildings();
@@ -1120,18 +1283,29 @@
         best.openedAt = now;
         const scrapGain = Math.round(best.scrap * state.sectorMod.scrapMult);
         meta.scrap += scrapGain;
-        p.hp = Math.min(p.maxHp, p.hp + (best.heal || 15));
+        const healAmt = best.heal || 15;
+        p.hp = Math.min(p.maxHp, p.hp + healAmt);
         if (state.gameMode === 'pvp') {
-          state.pvp.weapon = best.weapon || 'pulse';
-          state.pvp.ammo = Math.min(120, state.pvp.ammo + (best.ammo || 24));
+          const weaponKey = PVP_WEAPONS[best.weapon] ? best.weapon : 'pulse';
+          const ammoGain = best.ammo || 24;
+          state.pvp.weapon = weaponKey;
+          state.pvp.ammo = Math.min(180, (state.pvp.ammo || 0) + ammoGain);
           authState.profile.cratesBreached++;
           saveUserProfile();
+          publishLocalPvpState();
         }
         saveMeta();
         AudioEngine.pickup();
         burst(best.x, best.y, '#f5b041', 12, 160);
         spawnFloater(best.x, best.y - 16, `+${scrapGain} SCRAP`, '#f5b041');
-        toast(`BREACHED CRATE: +${scrapGain} SCRAP, +${best.heal || 15} HP (REGEN 05:00)`);
+        toast(
+          state.gameMode === 'pvp'
+            ? `PVP CRATE: ${PVP_WEAPONS[state.pvp.weapon].name} (+${best.ammo || 24} AMMO), +${scrapGain} SCRAP, +${healAmt} HP`
+            : `BREACHED CRATE: +${scrapGain} SCRAP, +${healAmt} HP (REGEN 05:00)`
+        );
+        if (authState.lanChannel && state.gameMode === 'pvp') {
+          try { authState.lanChannel.postMessage({ type: 'crate', id: best.id, openedAt: now }); } catch {}
+        }
         if (fbDb && state.gameMode === 'pvp') {
           setDoc(doc(fbDb, 'artifacts', appId, 'public', 'data', 'pvp_crates', best.id), {
             openedAt: now,
@@ -1176,22 +1350,84 @@
         );
       }
 
+      // =========================================================================
+      // 7. ACCOUNT-GATED REAL-TIME MULTIPLAYER PVP (FIRESTORE)
+      // =========================================================================
       function pushPvpFeed(msg) {
         state.pvp.feed.unshift({ text: msg, ttl: 5.5 });
         if (state.pvp.feed.length > 4) state.pvp.feed.pop();
         toast(msg, 1600);
       }
 
-      async function enterPvpArena() {
-        if (!fbAvailable) {
-          toggleDrawer('drawer-acct');
-          toast('Multiplayer unavailable: missing Firebase config');
-          return;
+      async function publishLocalPvpState() {
+        if (state.gameMode !== 'pvp') return;
+        const p = state.player;
+        const uid = getActiveUid();
+        const payload = {
+          uid,
+          callsign: authState.profile.callsign,
+          x: Math.round(p.x),
+          y: Math.round(p.y),
+          angle: Number(p.angle.toFixed(2)),
+          hp: Math.round(p.hp),
+          weapon: state.pvp.weapon,
+          kills: authState.profile.kills,
+          deaths: authState.profile.deaths,
+          alive: state.pvp.respawnTimer <= 0,
+          updatedAt: Date.now()
+        };
+        state.pvp.players.set(uid, payload);
+
+        if (authState.lanChannel) {
+          try { authState.lanChannel.postMessage({ type: 'player', payload }); } catch {}
         }
-        if (!authState.user) {
-          toggleDrawer('drawer-acct');
-          toast('Sign in or use Emailless Login to enter PvP');
-          return;
+
+        if (fbDb && authState.user) {
+          const ref = doc(fbDb, 'artifacts', appId, 'public', 'data', 'pvp_players', authState.user.uid);
+          await setDoc(ref, payload, { merge: true }).catch(() => {});
+        }
+      }
+
+      function handleIncomingPvpHit(h) {
+        if (!h || Date.now() - (h.ts || 0) > 4000) return;
+        const myUid = getActiveUid();
+        if (h.targetUid === myUid) {
+          damagePlayer(Number(h.dmg) || 10, h.attackerCallsign || 'RIVAL', h.attackerUid || null);
+        } else if (h.attackerUid === myUid && h.eliminated) {
+          authState.profile.kills++;
+          authState.streak++;
+          authState.profile.bestStreak = Math.max(authState.profile.bestStreak, authState.streak);
+          saveUserProfile();
+          publishLocalPvpState();
+          pushPvpFeed(`Eliminated ${h.targetCallsign || 'RIVAL'}`);
+        }
+      }
+
+      function handleIncomingPvpShot(s) {
+        const myUid = getActiveUid();
+        if (!s || s.ownerUid === myUid) return;
+        if (Date.now() - (s.ts || 0) > 2500) return;
+        const w = PVP_WEAPONS[s.weapon] || PVP_WEAPONS.pulse;
+        const pellets = w.pellets || 1;
+        for (let i = 0; i < pellets; i++) {
+          const a = (s.angle || 0) + (Math.random() - 0.5) * w.spread;
+          if (state.eBullets.length >= MAX_EBULLETS) state.eBullets.shift();
+          state.eBullets.push({
+            x: s.x, y: s.y,
+            vx: Math.cos(a) * w.speed, vy: Math.sin(a) * w.speed,
+            life: 1.0, pvp: true, ownerUid: s.ownerUid, owner: s.callsign || 'RIVAL', dmg: w.dmg
+          });
+        }
+      }
+
+      async function enterPvpArena() {
+        let user = authState.user;
+        if (!user && fbAvailable) {
+          user = await ensureMultiplayerAuth();
+          if (user) {
+            authState.user = user;
+            await loadUserProfile(user);
+          }
         }
 
         clearPvpListeners();
@@ -1207,6 +1443,7 @@
         state.pvp.relic = null;
         state.pvp.respawnTimer = 0;
         state.pvp.feed = [];
+        state.pvp.players.clear();
         state.player.maxHp = 100;
         state.player.hp = 100;
         state.player.shield = 0;
@@ -1219,67 +1456,98 @@
         hideOverlay();
         closeAllDrawers();
 
-        const unsubPlayers = onSnapshot(
-          collection(fbDb, 'artifacts', appId, 'public', 'data', 'pvp_players'),
-          (snap) => {
-            state.pvp.players.clear();
-            snap.forEach((docSnap) => {
-              const d = docSnap.data();
-              if (d && d.uid) state.pvp.players.set(d.uid, d);
-            });
-            renderLeaderboard();
-          },
-          (err) => toast(`PVP SYNC: ${err.message}`)
-        );
-
-        const unsubCrates = onSnapshot(
-          collection(fbDb, 'artifacts', appId, 'public', 'data', 'pvp_crates'),
-          (snap) => {
-            snap.forEach((docSnap) => {
-              const d = docSnap.data();
-              const local = state.lootCrates.find((c) => c.id === docSnap.id);
-              if (local && d && Number.isFinite(d.openedAt)) {
-                local.openedAt = Math.max(local.openedAt || 0, d.openedAt);
+        // Instant zero-config LAN/tab multiplayer via BroadcastChannel
+        if (typeof BroadcastChannel !== 'undefined') {
+          try {
+            const ch = new BroadcastChannel(`sys_00_boot_pvp_${appId}`);
+            ch.onmessage = (ev) => {
+              const msg = ev && ev.data;
+              if (!msg || !msg.type) return;
+              if (msg.type === 'player' && msg.payload && msg.payload.uid) {
+                state.pvp.players.set(msg.payload.uid, msg.payload);
+                renderLeaderboard();
+              } else if (msg.type === 'crate' && msg.id && Number.isFinite(msg.openedAt)) {
+                const local = state.lootCrates.find((c) => c.id === msg.id);
+                if (local) local.openedAt = Math.max(local.openedAt || 0, msg.openedAt);
+              } else if (msg.type === 'shot' && msg.payload) {
+                handleIncomingPvpShot(msg.payload);
+              } else if (msg.type === 'hit' && msg.payload) {
+                handleIncomingPvpHit(msg.payload);
               }
-            });
-          },
-          () => {}
-        );
+            };
+            authState.lanChannel = ch;
+          } catch {}
+        }
 
-        const unsubShots = onSnapshot(
-          collection(fbDb, 'artifacts', appId, 'public', 'data', 'pvp_shots'),
-          (snap) => {
-            snap.docChanges().forEach((change) => {
-              if (change.type !== 'added') return;
-              const id = change.doc.id;
-              if (authState.seenShots.has(id)) return;
-              authState.seenShots.add(id);
-              if (authState.seenShots.size > 300) authState.seenShots.clear();
-              const s = change.doc.data();
-              if (!s || s.ownerUid === authState.user?.uid) return;
-              if (Date.now() - (s.ts || 0) > 2500) return;
-              const w = PVP_WEAPONS[s.weapon] || PVP_WEAPONS.pulse;
-              const pellets = w.pellets || 1;
-              for (let i = 0; i < pellets; i++) {
-                const a = (s.angle || 0) + (Math.random() - 0.5) * w.spread;
-                if (state.eBullets.length >= MAX_EBULLETS) state.eBullets.shift();
-                state.eBullets.push({
-                  x: s.x, y: s.y,
-                  vx: Math.cos(a) * w.speed, vy: Math.sin(a) * w.speed,
-                  life: 1.0, pvp: true, owner: s.callsign || 'RIVAL', dmg: w.dmg
-                });
-              }
-            });
-          },
-          () => {}
-        );
+        // Cross-device real-time sync via Firestore when available & authenticated
+        if (fbDb && authState.user) {
+          const unsubPlayers = onSnapshot(
+            collection(fbDb, 'artifacts', appId, 'public', 'data', 'pvp_players'),
+            (snap) => {
+              snap.forEach((docSnap) => {
+                const d = docSnap.data();
+                if (d && d.uid) state.pvp.players.set(d.uid, d);
+              });
+              renderLeaderboard();
+            },
+            (err) => toast(`PVP SYNC: ${err.message}`)
+          );
 
-        authState.unsubs.push(unsubPlayers, unsubCrates, unsubShots);
+          const unsubCrates = onSnapshot(
+            collection(fbDb, 'artifacts', appId, 'public', 'data', 'pvp_crates'),
+            (snap) => {
+              snap.forEach((docSnap) => {
+                const d = docSnap.data();
+                const local = state.lootCrates.find((c) => c.id === docSnap.id);
+                if (local && d && Number.isFinite(d.openedAt)) {
+                  local.openedAt = Math.max(local.openedAt || 0, d.openedAt);
+                }
+              });
+            },
+            () => {}
+          );
+
+          const unsubShots = onSnapshot(
+            collection(fbDb, 'artifacts', appId, 'public', 'data', 'pvp_shots'),
+            (snap) => {
+              snap.docChanges().forEach((change) => {
+                if (change.type !== 'added') return;
+                const id = change.doc.id;
+                if (authState.seenShots.has(id)) return;
+                authState.seenShots.add(id);
+                if (authState.seenShots.size > 300) authState.seenShots.clear();
+                handleIncomingPvpShot(change.doc.data());
+              });
+            },
+            () => {}
+          );
+
+          const unsubHits = onSnapshot(
+            collection(fbDb, 'artifacts', appId, 'public', 'data', 'pvp_hits'),
+            (snap) => {
+              snap.docChanges().forEach((change) => {
+                if (change.type !== 'added') return;
+                const id = change.doc.id;
+                if (authState.seenHits.has(id)) return;
+                authState.seenHits.add(id);
+                if (authState.seenHits.size > 300) authState.seenHits.clear();
+                handleIncomingPvpHit(change.doc.data());
+              });
+            },
+            () => {}
+          );
+
+          authState.unsubs.push(unsubPlayers, unsubCrates, unsubShots, unsubHits);
+        }
+
         await publishLocalPvpState();
         pushPvpFeed(`${authState.profile.callsign} dropped in unarmed`);
         updateHud();
       }
 
+      // =========================================================================
+      // 8. INPUT & TWIN-STICK TOUCH CONTROLS
+      // =========================================================================
       const keys = Object.create(null);
       const pointer = { x: 0, y: 0, down: false, active: false };
       const joy = { id: null, dx: 0, dy: 0 };
@@ -1304,6 +1572,8 @@
         }
         keys[e.code] = true;
         if (e.code === 'KeyE' && state.mode === 'play') { e.preventDefault(); tryOpenNearestCrate(); }
+        if (e.code === 'KeyF' && state.mode === 'play') { e.preventDefault(); fireMelee(); }
+        if (e.code === 'KeyJ' && state.mode === 'play') { e.preventDefault(); fireWeapon(); }
         if (e.code === 'Space' && state.mode === 'play') { e.preventDefault(); triggerPulse(); }
         if (e.code === 'KeyQ') toggleDrawer('drawer-relics');
         if (e.code === 'KeyM') toggleDrawer('drawer-market');
@@ -1371,40 +1641,112 @@
       if ($('touch-open')) $('touch-open').addEventListener('click', () => tryOpenNearestCrate());
       if ($('touch-pulse')) $('touch-pulse').addEventListener('click', () => triggerPulse());
 
+      // =========================================================================
+      // 9. COMBAT ACTIONS
+      // =========================================================================
+      function fireMelee() {
+        const p = state.player;
+        if (p.fireCd > 0) return;
+        if (state.gameMode === 'pvp' && state.pvp.respawnTimer > 0) return;
+        p.fireCd = 0.42;
+        const range = 54;
+        const dmg = state.gameMode === 'pvp' ? 24 : 28 * computeBuildStats().dmgMult;
+        const hitX = p.x + Math.cos(p.angle) * 28;
+        const hitY = p.y + Math.sin(p.angle) * 28;
+
+        state.pulses.push({ x: hitX, y: hitY, r: 10, life: 0.16 });
+        burst(hitX, hitY, '#f5b041', 6, 130);
+        AudioEngine.hit();
+
+        if (state.gameMode === 'solo') {
+          for (const e of state.enemies) {
+            if (Math.hypot(e.x - hitX, e.y - hitY) < e.r + range * 0.65) {
+              e.hp -= dmg;
+              spawnFloater(e.x, e.y - 12, `-${Math.round(dmg)}`, '#f5b041');
+            }
+          }
+          if (state.boss && Math.hypot(state.boss.x - hitX, state.boss.y - hitY) < state.boss.r + range * 0.65) {
+            state.boss.hp -= dmg;
+          }
+          return;
+        }
+
+        const nowHit = Date.now();
+        const myUid = getActiveUid();
+        for (const pl of state.pvp.players.values()) {
+          if (pl.uid === myUid || !pl.alive) continue;
+          if (nowHit - (pl.updatedAt || 0) > STALE_PLAYER_MS) continue;
+          if (Math.hypot(pl.x - hitX, pl.y - hitY) < 20 + range * 0.65) {
+            const hitPayload = {
+              attackerUid: myUid,
+              attackerCallsign: authState.profile.callsign,
+              targetUid: pl.uid,
+              targetCallsign: pl.callsign || 'RIVAL',
+              dmg: Math.round(dmg),
+              eliminated: false,
+              ts: nowHit
+            };
+            if (fbDb && authState.user) {
+              addDoc(collection(fbDb, 'artifacts', appId, 'public', 'data', 'pvp_hits'), hitPayload).catch(() => {});
+            }
+            if (authState.lanChannel) {
+              try { authState.lanChannel.postMessage({ type: 'hit', payload: hitPayload }); } catch {}
+            }
+            break;
+          }
+        }
+      }
+
       function fireWeapon() {
         const p = state.player;
         if (p.fireCd > 0) return;
 
         if (state.gameMode === 'pvp') {
           if (state.pvp.respawnTimer > 0) return;
-          const wDef = PVP_WEAPONS[state.pvp.weapon] || PVP_WEAPONS.none;
-          if (state.pvp.weapon === 'none' || state.pvp.ammo <= 0) {
-            p.fireCd = 0.28;
-            toast('NO WEAPON — PRESS [E] AT A CRATE', 900);
+          const wKey = state.pvp.weapon;
+          const w = PVP_WEAPONS[wKey];
+          if (!w || wKey === 'none' || state.pvp.ammo <= 0) {
+            state.pvp.weapon = 'none';
+            state.pvp.ammo = 0;
+            fireMelee();
             return;
           }
-          p.fireCd = 1 / wDef.rate;
+          p.fireCd = Math.max(0.12, 1 / Math.max(0.5, w.rate));
           state.pvp.ammo = Math.max(0, state.pvp.ammo - 1);
-          const dmgBoost = state.pvp.relic === 'omega_pact' ? 1.45 : 1.0;
-          for (let i = 0; i < (wDef.pellets || 1); i++) {
-            const a = p.angle + (Math.random() - 0.5) * wDef.spread;
+          if (state.pvp.ammo === 0) {
+            state.pvp.weapon = 'none';
+            toast('AMMO DEPLETED — REVERTED TO MELEE [F]');
+          }
+          const pellets = w.pellets || 1;
+          for (let i = 0; i < pellets; i++) {
+            const a = p.angle + (Math.random() - 0.5) * w.spread;
             if (state.bullets.length >= MAX_BULLETS) state.bullets.shift();
             state.bullets.push({
-              x: p.x, y: p.y, vx: Math.cos(a) * wDef.speed, vy: Math.sin(a) * wDef.speed,
-              dmg: wDef.dmg * dmgBoost, life: 1.05, color: wDef.color
+              x: p.x + Math.cos(p.angle) * 16,
+              y: p.y + Math.sin(p.angle) * 16,
+              vx: Math.cos(a) * w.speed,
+              vy: Math.sin(a) * w.speed,
+              dmg: w.dmg,
+              life: 1.05,
+              color: w.color
             });
           }
-          if (fbDb && authState.user) {
-            addDoc(collection(fbDb, 'artifacts', appId, 'public', 'data', 'pvp_shots'), {
-              ownerUid: authState.user.uid,
-              callsign: authState.profile.callsign,
-              x: Math.round(p.x), y: Math.round(p.y),
-              angle: Number(p.angle.toFixed(2)),
-              weapon: state.pvp.weapon,
-              ts: Date.now()
-            }).catch(() => {});
+          AudioEngine.shoot(wKey === 'rail');
+          const shotPayload = {
+            ownerUid: getActiveUid(),
+            callsign: authState.profile.callsign,
+            weapon: wKey,
+            x: Math.round(p.x + Math.cos(p.angle) * 16),
+            y: Math.round(p.y + Math.sin(p.angle) * 16),
+            angle: Number(p.angle.toFixed(3)),
+            ts: Date.now()
+          };
+          if (authState.lanChannel) {
+            try { authState.lanChannel.postMessage({ type: 'shot', payload: shotPayload }); } catch {}
           }
-          AudioEngine.shoot(false);
+          if (fbDb && authState.user) {
+            addDoc(collection(fbDb, 'artifacts', appId, 'public', 'data', 'pvp_shots'), shotPayload).catch(() => {});
+          }
           return;
         }
 
@@ -1438,18 +1780,20 @@
         state.pulses.push({ x: p.x, y: p.y, r: 12, life: 0.28 });
         state.shake = Math.max(state.shake, 7);
         AudioEngine.pulse();
-        state.eBullets = state.eBullets.filter((b) => Math.hypot(b.x - p.x, b.y - p.y) > 135);
-        for (const e of state.enemies) {
-          const d = Math.hypot(e.x - p.x, e.y - p.y);
-          if (d < 135 && d > 0) {
-            e.x += ((e.x - p.x) / d) * 42;
-            e.y += ((e.y - p.y) / d) * 42;
-            e.hp -= 18;
+
+        if (state.gameMode === 'solo') {
+          for (const e of state.enemies) {
+            if (Math.hypot(e.x - p.x, e.y - p.y) < 170) e.hp -= 24 * stats.dmgMult;
+          }
+          for (let i = state.eBullets.length - 1; i >= 0; i--) {
+            if (Math.hypot(state.eBullets[i].x - p.x, state.eBullets[i].y - p.y) < 175) {
+              state.eBullets.splice(i, 1);
+            }
           }
         }
       }
 
-      function damagePlayer(amount, owner = null) {
+      function damagePlayer(amount, owner = null, attackerUid = null) {
         const p = state.player;
         if (p.invuln > 0 || state.mode !== 'play') return;
         if (state.gameMode === 'pvp' && state.pvp.respawnTimer > 0) return;
@@ -1471,13 +1815,32 @@
             state.pvp.weapon = 'none';
             state.pvp.ammo = 0;
             saveUserProfile();
+            publishLocalPvpState();
             pushPvpFeed(`Eliminated by ${owner || 'RIVAL'} — respawn 4s`);
+            const hitPayload = {
+              attackerUid,
+              attackerCallsign: owner || 'RIVAL',
+              targetUid: getActiveUid(),
+              targetCallsign: authState.profile.callsign,
+              dmg: 0,
+              eliminated: true,
+              ts: Date.now()
+            };
+            if (fbDb && authState.user && attackerUid) {
+              addDoc(collection(fbDb, 'artifacts', appId, 'public', 'data', 'pvp_hits'), hitPayload).catch(() => {});
+            }
+            if (authState.lanChannel && attackerUid) {
+              try { authState.lanChannel.postMessage({ type: 'hit', payload: hitPayload }); } catch {}
+            }
           } else {
             endRun('RIG DESTROYED', 'Signal lost inside the vault sector.');
           }
         }
       }
 
+      // =========================================================================
+      // 10. FIXED-TIMESTEP UPDATE & RENDER
+      // =========================================================================
       function update(dt) {
         if (state.mode !== 'play') return;
         if (state.hitstop > 0) { state.hitstop = Math.max(0, state.hitstop - dt); return; }
@@ -1505,6 +1868,7 @@
           resolveCircleWalls(p);
         }
 
+        // Detect interior building & smooth roof fade
         let insideId = null;
         for (const b of state.buildings) {
           const isInside = p.x > b.x + WALL_T && p.x < b.x + b.w - WALL_T && p.y > b.y + WALL_T && p.y < b.y + b.h - WALL_T;
@@ -1514,8 +1878,8 @@
         }
         state.currentBuildingId = insideId;
 
-        const vw = canvas ? (canvas.clientWidth || 800) : 800;
-        const vh = canvas ? (canvas.clientHeight || 600) : 600;
+        const vw = canvas ? canvas.clientWidth : 800;
+        const vh = canvas ? canvas.clientHeight : 600;
         state.cam.x = Math.max(0, Math.min(Math.max(0, WORLD_W - vw), p.x - vw / 2));
         state.cam.y = Math.max(0, Math.min(Math.max(0, WORLD_H - vh), p.y - vh / 2));
 
@@ -1527,6 +1891,7 @@
           if (pointer.down) fireWeapon();
         }
 
+        // Player bullets vs walls, blocks, enemies, boss
         const nextB = [];
         for (const b of state.bullets) {
           b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
@@ -1553,11 +1918,46 @@
           if (state.gameMode === 'solo') {
             for (const e of state.enemies) {
               if (Math.hypot(b.x - e.x, b.y - e.y) < e.r + 5) {
-                e.hp -= b.dmg; hit = true; AudioEngine.hit(); burst(b.x, b.y, '#4be3c1', 4, 110); break;
+                e.hp -= b.dmg;
+                hit = true;
+                AudioEngine.hit();
+                burst(b.x, b.y, '#4be3c1', 4, 110);
+                break;
               }
             }
-            if (!hit && state.boss && Math.hypot(b.x - state.boss.x, b.y - state.boss.y) < state.boss.r + 6) {
-              state.boss.hp -= b.dmg; hit = true; AudioEngine.hit(); burst(b.x, b.y, '#f5b041', 4, 120);
+            if (!hit && state.boss && Math.hypot(b.x - state.boss.x, b.y - state.boss.y) < state.boss.r + 5) {
+              state.boss.hp -= b.dmg;
+              hit = true;
+              AudioEngine.hit();
+              burst(b.x, b.y, '#f5b041', 5, 130);
+            }
+          } else if (state.gameMode === 'pvp') {
+            const nowHit = Date.now();
+            const myUid = getActiveUid();
+            for (const pl of state.pvp.players.values()) {
+              if (pl.uid === myUid || !pl.alive) continue;
+              if (nowHit - (pl.updatedAt || 0) > STALE_PLAYER_MS) continue;
+              if (Math.hypot(b.x - pl.x, b.y - pl.y) < 18) {
+                hit = true;
+                AudioEngine.hit();
+                burst(b.x, b.y, '#f5b041', 5, 130);
+                const hitPayload = {
+                  attackerUid: myUid,
+                  attackerCallsign: authState.profile.callsign,
+                  targetUid: pl.uid,
+                  targetCallsign: pl.callsign || 'RIVAL',
+                  dmg: Math.round(b.dmg),
+                  eliminated: false,
+                  ts: nowHit
+                };
+                if (fbDb && authState.user) {
+                  addDoc(collection(fbDb, 'artifacts', appId, 'public', 'data', 'pvp_hits'), hitPayload).catch(() => {});
+                }
+                if (authState.lanChannel) {
+                  try { authState.lanChannel.postMessage({ type: 'hit', payload: hitPayload }); } catch {}
+                }
+                break;
+              }
             }
           }
           if (!hit) nextB.push(b);
@@ -1658,17 +2058,18 @@
               p.x = WORLD_W / 2;
               p.y = WORLD_H / 2 + 235;
               p.invuln = 1.0;
-              pushPvpFeed('Respawned bare — breach a crate with [E]!');
+              pushPvpFeed('Respawned — [F] or click to melee, [E] for scrap crates!');
             }
           }
           state.pvp.syncTimer -= dt;
           if (state.pvp.syncTimer <= 0) {
-            state.pvp.syncTimer = 0.25;
+            state.pvp.syncTimer = 0.22;
             publishLocalPvpState();
           }
           state.pvp.feed = state.pvp.feed.filter((f) => { f.ttl -= dt; return f.ttl > 0; });
         }
 
+        // Enemy / PvP bullets
         const nextEB = [];
         for (const b of state.eBullets) {
           b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
@@ -1678,7 +2079,7 @@
             if (b.x > w.x && b.x < w.x + w.w && b.y > w.y && b.y < w.y + w.h) { wallHit = true; break; }
           }
           if (wallHit) continue;
-          if (Math.hypot(p.x - b.x, p.y - b.y) < p.r + 4) { damagePlayer(b.dmg || 10, b.owner || null); continue; }
+          if (Math.hypot(p.x - b.x, p.y - b.y) < p.r + 4) { damagePlayer(b.dmg || 10, b.owner || null, b.ownerUid || null); continue; }
           nextEB.push(b);
         }
         state.eBullets = nextEB;
@@ -1688,45 +2089,11 @@
         state.pulses = state.pulses.filter((pl) => { pl.r += 420 * dt; pl.life -= dt; return pl.life > 0; });
       }
 
-      function drawPlayerUsernameTag(pl, isSelf = false) {
-        if (!ctx || !pl) return;
-        const px = Number(pl.x);
-        const py = Number(pl.y);
-        if (!Number.isFinite(px) || !Number.isFinite(py)) return;
-        const label = String(pl.callsign || pl.username || pl.displayName || 'OP').trim().toUpperCase().slice(0, 14) || 'OP';
-        const tagY = py - 24;
-
-        ctx.save();
-        ctx.font = 'bold 11px monospace';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'bottom';
-        const tw = ctx.measureText(label).width;
-        const padX = 5;
-        const boxH = 14;
-        ctx.fillStyle = 'rgba(10, 13, 18, 0.86)';
-        ctx.fillRect(px - tw / 2 - padX, tagY - boxH + 1, tw + padX * 2, boxH);
-        ctx.lineWidth = 2.5;
-        ctx.strokeStyle = 'rgba(0, 0, 0, 0.92)';
-        ctx.strokeText(label, px, tagY);
-        ctx.fillStyle = isSelf ? '#f5b041' : '#4be3c1';
-        ctx.fillText(label, px, tagY);
-
-        if (!isSelf && Number.isFinite(Number(pl.hp))) {
-          const barW = 36;
-          const pct = Math.max(0, Math.min(1, Number(pl.hp) / 100));
-          ctx.fillStyle = '#0f172a';
-          ctx.fillRect(px - barW / 2, tagY + 2, barW, 4);
-          ctx.fillStyle = pct > 0.4 ? '#4be3c1' : '#ff6b6b';
-          ctx.fillRect(px - barW / 2, tagY + 2, barW * pct, 4);
-        }
-        ctx.restore();
-      }
-
       function render() {
         if (!ctx || !canvas) return;
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const w = Math.max(1, canvas.clientWidth || 800);
-        const h = Math.max(1, canvas.clientHeight || 600);
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
         if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
           canvas.width = Math.floor(w * dpr);
           canvas.height = Math.floor(h * dpr);
@@ -1741,12 +2108,14 @@
         const sy = state.shake > 0 ? (Math.random() - 0.5) * state.shake : 0;
         ctx.translate(-state.cam.x + sx, -state.cam.y + sy);
 
+        // Ground grid
         ctx.strokeStyle = 'rgba(75,227,193,0.06)';
         ctx.lineWidth = 1;
         for (let x = 0; x <= WORLD_W; x += 80) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, WORLD_H); ctx.stroke(); }
         for (let y = 0; y <= WORLD_H; y += 80) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD_W, y); ctx.stroke(); }
         ctx.strokeStyle = '#334155'; ctx.lineWidth = 3; ctx.strokeRect(0, 0, WORLD_W, WORLD_H);
 
+        // Building floors & interior props
         for (const b of state.buildings) {
           ctx.fillStyle = b.floor;
           ctx.fillRect(b.x, b.y, b.w, b.h);
@@ -1763,6 +2132,7 @@
           ctx.strokeRect(pr.x, pr.y, pr.w, pr.h);
         }
 
+        // Solid walls
         for (const wc of state.wallColliders) {
           ctx.fillStyle = '#3b485e';
           ctx.fillRect(wc.x, wc.y, wc.w, wc.h);
@@ -1771,6 +2141,7 @@
           ctx.strokeRect(wc.x, wc.y, wc.w, wc.h);
         }
 
+        // Destructible cover blocks
         for (const bl of state.blocks) {
           ctx.fillStyle = bl.unstable ? '#4a2b14' : '#263042';
           ctx.fillRect(bl.x, bl.y, bl.w, bl.h);
@@ -1778,6 +2149,7 @@
           ctx.lineWidth = 1.5; ctx.strokeRect(bl.x, bl.y, bl.w, bl.h);
         }
 
+        // Loot crates with 5:00 regeneration countdown
         const now = Date.now();
         for (const c of state.lootCrates) {
           const ready = isCrateReady(c, now);
@@ -1817,17 +2189,14 @@
           }
         } else {
           for (const pl of state.pvp.players.values()) {
-            if (!pl || pl.uid === authState.user?.uid) continue;
-            if (!pl.alive) continue;
-            if (Math.abs(now - (Number(pl.updatedAt) || 0)) > STALE_PLAYER_MS) continue;
-            const rx = Number(pl.x);
-            const ry = Number(pl.y);
-            if (!Number.isFinite(rx) || !Number.isFinite(ry)) continue;
-            ctx.save(); ctx.translate(rx, ry); ctx.rotate(Number(pl.angle) || 0);
+            if (pl.uid === getActiveUid()) continue;
+            if (now - (pl.updatedAt || 0) > STALE_PLAYER_MS || !pl.alive) continue;
+            ctx.save(); ctx.translate(pl.x, pl.y); ctx.rotate(pl.angle || 0);
             ctx.fillStyle = '#38bdf8';
             ctx.beginPath(); ctx.moveTo(15, 0); ctx.lineTo(-11, -10); ctx.lineTo(-6, 0); ctx.lineTo(-11, 10); ctx.closePath(); ctx.fill();
             ctx.restore();
-            drawPlayerUsernameTag({ ...pl, x: rx, y: ry }, false);
+            ctx.fillStyle = '#fff'; ctx.font = 'bold 10px monospace'; ctx.textAlign = 'center';
+            ctx.fillText(pl.callsign || 'OP', pl.x, pl.y - 18);
           }
         }
 
@@ -1846,54 +2215,73 @@
             ctx.beginPath(); ctx.arc(0, 0, p.r + 5, 0, Math.PI * 2); ctx.stroke();
           }
           ctx.restore();
-          if (state.gameMode === 'pvp') {
-            drawPlayerUsernameTag({ x: p.x, y: p.y, callsign: authState.profile.callsign, hp: p.hp }, true);
-          }
-        }
 
-        for (const b of state.bullets) { ctx.fillStyle = b.color || '#4be3c1'; ctx.fillRect(b.x - 3, b.y - 3, 6, 6); }
-        for (const b of state.eBullets) { ctx.fillStyle = b.pvp ? '#f5b041' : '#ff6b6b'; ctx.fillRect(b.x - 3, b.y - 3, 6, 6); }
-        for (const pt of state.particles) { ctx.fillStyle = pt.color; ctx.fillRect(pt.x, pt.y, pt.size, pt.size); }
-        ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
-        for (const f of state.floaters) { ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y); }
-
-        for (const b of state.buildings) {
-          if (b.roofAlpha <= 0.02) continue;
+          // Overhead callsign nameplate for the local player
+          const tag = authState.profile.callsign || 'PILOT-01';
           ctx.save();
-          ctx.globalAlpha = b.roofAlpha;
-          ctx.fillStyle = b.roof;
-          ctx.fillRect(b.x, b.y, b.w, b.h);
-          ctx.strokeStyle = b.accent;
-          ctx.lineWidth = 2;
-          ctx.strokeRect(b.x, b.y, b.w, b.h);
-          ctx.fillStyle = '#f8fafc';
-          ctx.font = 'bold 13px monospace';
+          ctx.font = 'bold 11px monospace';
           ctx.textAlign = 'center';
-          ctx.fillText(b.name, b.x + b.w / 2, b.y + b.h / 2 + 4);
+          const padX = 6;
+          const tw = ctx.measureText(tag).width;
+          const boxW = tw + padX * 2;
+          const boxH = 16;
+          const boxX = p.x - boxW / 2;
+          const boxY = p.y - 36;
+          ctx.fillStyle = 'rgba(10, 14, 22, 0.85)';
+          ctx.fillRect(boxX, boxY, boxW, boxH);
+          ctx.strokeStyle = state.gameMode === 'pvp' ? '#f5b041' : '#4be3c1';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(boxX, boxY, boxW, boxH);
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillText(tag, p.x, boxY + 12);
+
+          if (state.gameMode === 'pvp' && p.maxHp > 0) {
+            const hpFrac = Math.max(0, Math.min(1, p.hp / p.maxHp));
+            ctx.fillStyle = '#111827';
+            ctx.fillRect(p.x - 22, boxY - 6, 44, 4);
+            ctx.fillStyle = '#4be3c1';
+            ctx.fillRect(p.x - 22, boxY - 6, 44 * hpFrac, 4);
+          }
           ctx.restore();
         }
 
+        // Player & rival projectiles
+        for (const b of state.bullets) {
+          ctx.strokeStyle = b.color || '#4be3c1';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(b.x, b.y);
+          ctx.lineTo(b.x - b.vx * 0.025, b.y - b.vy * 0.025);
+          ctx.stroke();
+        }
+        for (const b of state.eBullets) {
+          ctx.fillStyle = b.pvp ? '#f5b041' : '#ff6b6b';
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
         ctx.restore();
 
-        const mmW = 132;
-        const mmH = 99;
-        const mmX = w - mmW - 10;
-        const mmY = 10;
-        ctx.save();
-        ctx.fillStyle = 'rgba(10, 14, 22, 0.85)';
-        ctx.fillRect(mmX, mmY, mmW, mmH);
-        ctx.strokeStyle = '#94a3b8';
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(mmX, mmY, mmW, mmH);
-        for (const b of state.buildings) {
-          ctx.fillStyle = b.accent;
-          ctx.fillRect(mmX + (b.x / WORLD_W) * mmW, mmY + (b.y / WORLD_H) * mmH, (b.w / WORLD_W) * mmW, (b.h / WORLD_H) * mmH);
+        // PvP Kill Feed Overlay
+        if (state.gameMode === 'pvp' && state.pvp.feed.length > 0) {
+          ctx.save();
+          ctx.font = 'bold 11px monospace';
+          ctx.textAlign = 'left';
+          state.pvp.feed.forEach((entry, idx) => {
+            const y = 22 + idx * 18;
+            ctx.fillStyle = 'rgba(10, 14, 22, 0.78)';
+            ctx.fillRect(10, y - 12, 270, 16);
+            ctx.fillStyle = '#f5b041';
+            ctx.fillText(entry.text, 16, y);
+          });
+          ctx.restore();
         }
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(mmX + (p.x / WORLD_W) * mmW - 2, mmY + (p.y / WORLD_H) * mmH - 2, 4, 4);
-        ctx.restore();
       }
 
+      // =========================================================================
+      // 11. HUD, DRAWERS & ACCOUNT UI
+      // =========================================================================
       function updateHud() {
         const set = (id, html) => { const el = $(id); if (el) el.innerHTML = html; };
         const activeB = state.beacons.filter((b) => b.active).length;
@@ -1909,10 +2297,13 @@
         set('hud-zone', `ZONE <span>${curB ? curB.tag : 'EXT'}</span>`);
         const now = Date.now();
         let online = 0;
-        for (const pl of state.pvp.players.values()) {
-          if (pl && pl.alive && Math.abs(now - (Number(pl.updatedAt) || 0)) <= STALE_PLAYER_MS) online++;
-        }
-        set('hud-pvp', `PVP <span>${state.gameMode === 'pvp' ? online + 'P' : 'OFF'}</span>`);
+        for (const pl of state.pvp.players.values()) if (now - (pl.updatedAt || 0) <= STALE_PLAYER_MS) online++;
+        const pvpLabel = state.gameMode === 'pvp'
+          ? (state.pvp.weapon !== 'none' && state.pvp.ammo > 0
+            ? `${online}P·${state.pvp.weapon.toUpperCase()}:${state.pvp.ammo}`
+            : `${online}P·MELEE`)
+          : 'OFF';
+        set('hud-pvp', `PVP <span>${pvpLabel}</span>`);
       }
 
       function showOverlay(title, bodyHtml, buttons) {
@@ -1970,8 +2361,35 @@
       function renderAccountDrawer() {
         const body = $('acct-body');
         if (!body) return;
+        const callsignEditorHtml = `
+          <div class="field">
+            <label>CALLSIGN (SAVED LOCALLY &amp; SYNCED)</label>
+            <div style="display:flex; gap:4px;">
+              <input id="acct-rename" type="text" maxlength="14" value="${authState.profile.callsign}" placeholder="PILOT-01" style="flex:1;" />
+              <button class="btn" id="acct-save-call">SET NAME</button>
+            </div>
+          </div>`;
+
         if (!fbAvailable) {
-          body.innerHTML = `<div class="bevel-inset" style="padding:8px; color:#fca5a5;">${fbError || 'Firebase config not found.'}</div><div style="font-size:10px;">Solo mode is completely playable offline. Provide global <b>__firebase_config</b> to enable account-gated PvP.</div>`;
+          body.innerHTML = `
+            <div class="bevel-inset" style="padding:8px; color:#fca5a5;">${fbError || 'Firebase config not found.'}</div>
+            ${callsignEditorHtml}
+            <div id="acct-msg" style="font-size:10px; color:#4be3c1;"></div>
+            <div style="font-size:10px;">Solo mode works offline; callsign is saved in your browser.</div>`;
+          const saveBtn = $('acct-save-call');
+          if (saveBtn) {
+            saveBtn.onclick = () => {
+              const saved = saveCallsignLocal($('acct-rename')?.value);
+              if (!saved) {
+                if ($('acct-msg')) $('acct-msg').textContent = 'Use 2-14 chars (A-Z, 0-9, _, -).';
+                return;
+              }
+              authState.profile.callsign = saved;
+              if ($('acct-msg')) $('acct-msg').textContent = `Saved callsign: ${saved}`;
+              toast(`Callsign set to ${saved}`);
+              renderAccountDrawer();
+            };
+          }
           return;
         }
         if (authState.user) {
@@ -1980,147 +2398,89 @@
           body.innerHTML = `
             <div class="bevel-inset" style="padding:8px; line-height:1.5;">
               CALLSIGN: <b style="color:#4be3c1;">${p.callsign}</b><br/>
-              MODE: ${authState.user.isAnonymous ? 'EMAILLESS GUEST' : (authState.user.email || 'ACCOUNT')}<br/>
+              MODE: ${authState.user.isAnonymous ? 'GUEST / ANON' : (authState.user.email || 'token')}<br/>
               K/D: <b>${p.kills}/${p.deaths}</b> (${kd}) · CRATES: <b>${p.cratesBreached}</b>
             </div>
-            <div class="field">
-              <label>CHANGE CALLSIGN (UNIQUE)</label>
-              <div style="display:flex; gap:6px;">
-                <input id="acct-rename" type="text" maxlength="14" value="${p.callsign === 'OPERATOR' ? '' : p.callsign}" placeholder="NEW CALLSIGN" style="flex:1;" />
-                <button class="btn" id="acct-save-call">SAVE</button>
-              </div>
-            </div>
-            <div id="acct-msg" style="font-size:10px; color:#991b1b;"></div>
+            ${callsignEditorHtml}
+            <div id="acct-msg" style="font-size:10px; color:#4be3c1;"></div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <button class="btn primary" id="acct-enter-pvp">ENTER PVP ARENA</button>
               <button class="btn danger" id="acct-signout">SIGN OUT</button>
             </div>`;
-          if ($('acct-save-call')) $('acct-save-call').onclick = async () => {
-            const clean = normalizeCallsignKey($('acct-rename')?.value || '');
-            const setMsg = (m) => { if ($('acct-msg')) $('acct-msg').textContent = m; };
-            if (!clean || clean.length < 2) {
-              setMsg('Callsign must be at least 2 characters (A-Z, 0-9, _, -).');
-              return;
-            }
-            const claim = await claimUniqueCallsign(clean, authState.user.uid);
-            if (!claim.ok) {
-              // Still apply locally if Firestore registry rules block pvp_callsigns
-              authState.pendingCallsign = clean;
-              authState.profile.callsign = clean;
-              setCachedCallsign(authState.user.uid, clean);
+          const saveBtn = $('acct-save-call');
+          if (saveBtn) {
+            saveBtn.onclick = async () => {
+              const saved = saveCallsignLocal($('acct-rename')?.value);
+              if (!saved) {
+                if ($('acct-msg')) $('acct-msg').textContent = 'Use 2-14 chars (A-Z, 0-9, _, -).';
+                return;
+              }
+              authState.profile.callsign = saved;
               await saveUserProfile();
-              if (state.gameMode === 'pvp') await publishLocalPvpState();
+              await publishLocalPvpState();
+              if ($('acct-msg')) $('acct-msg').textContent = `Updated callsign: ${saved}`;
+              toast(`Callsign set to ${saved}`);
               renderAccountDrawer();
-              setMsg(`${claim.error} (Saved locally to profile)`);
-              toast(`Callsign set to ${clean}`);
-              return;
-            }
-            setMsg('');
-            authState.pendingCallsign = claim.callsign;
-            authState.profile.callsign = claim.callsign;
-            setCachedCallsign(authState.user.uid, claim.callsign);
-            await saveUserProfile();
-            if (state.gameMode === 'pvp') await publishLocalPvpState();
-            renderAccountDrawer();
-            toast(`Callsign updated to ${claim.callsign}`);
-          };
+            };
+          }
           if ($('acct-enter-pvp')) $('acct-enter-pvp').onclick = () => enterPvpArena();
-          if ($('acct-signout')) $('acct-signout').onclick = async () => {
-            if (fbDb && authState.user && state.gameMode === 'pvp') {
-              try {
-                await setDoc(doc(fbDb, 'artifacts', appId, 'public', 'data', 'pvp_players', authState.user.uid), {
-                  uid: authState.user.uid, alive: false, updatedAt: 0
-                }, { merge: true });
-              } catch {}
-            }
-            await signOut(fbAuth).catch(() => {});
-          };
+          if ($('acct-signout')) $('acct-signout').onclick = async () => { await signOut(fbAuth).catch(() => {}); };
           return;
         }
 
         body.innerHTML = `
-          <div class="field"><label>CALLSIGN (UNIQUE)</label><input id="acct-call" type="text" maxlength="14" placeholder="VANGUARD-01" /></div>
-          <div class="bevel-inset" style="padding:6px; font-size:10px; line-height:1.4; color:#cbd5e1;">
-            <b>Emailless Sign Up</b> creates a guest profile with a unique callsign (no email). Fill Email + Password below only for email accounts.
-          </div>
-          <div class="field"><label>EMAIL (optional for Emailless Sign Up)</label><input id="acct-email" type="email" placeholder="pilot@vault.net" /></div>
-          <div class="field"><label>PASSWORD (optional for Emailless Sign Up)</label><input id="acct-pass" type="password" placeholder="min 6 chars" /></div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;">
-            <button class="btn primary" id="acct-emailless-signup">EMAILLESS SIGN UP</button>
-            <button class="btn" id="acct-emailless">EMAILLESS LOGIN</button>
-            <button class="btn" id="acct-signin">SIGN IN</button>
+          ${callsignEditorHtml}
+          <div class="field"><label>EMAIL</label><input id="acct-email" type="email" placeholder="pilot@vault.net" /></div>
+          <div class="field"><label>PASSWORD</label><input id="acct-pass" type="password" placeholder="min 6 chars" /></div>
+          <div class="field"><label>CALLSIGN (for Sign Up)</label><input id="acct-call" type="text" maxlength="14" value="${authState.profile.callsign}" placeholder="VANGUARD-01" /></div>
+          <div style="display:flex; gap:6px; margin-top:4px; flex-wrap:wrap;">
+            <button class="btn primary" id="acct-signin">SIGN IN</button>
             <button class="btn" id="acct-signup">CREATE ACCOUNT</button>
+            <button class="btn" id="acct-anon">GUEST PVP</button>
           </div>
           <div id="acct-msg" style="font-size:10px; color:#991b1b;"></div>`;
 
-        const setMsg = (m) => { if ($('acct-msg')) $('acct-msg').textContent = m; };
-
-        const runEmaillessAuth = async (isSignUp) => {
-          const rawCall = $('acct-call').value.trim();
-          const clean = normalizeCallsignKey(rawCall || (isSignUp ? '' : 'GUEST'));
-          if (!clean || clean.length < 2) {
-            setMsg('Enter a unique callsign (at least 2 chars) for Emailless Sign Up.');
-            return;
-          }
-          setMsg('');
-          try {
-            const cred = await signInAnonymously(fbAuth);
-            const claim = await claimUniqueCallsign(clean, cred.user.uid);
-            if (!claim.ok) {
-              setMsg(claim.error);
+        const saveBtn = $('acct-save-call');
+        if (saveBtn) {
+          saveBtn.onclick = () => {
+            const saved = saveCallsignLocal($('acct-rename')?.value);
+            if (!saved) {
+              if ($('acct-msg')) $('acct-msg').textContent = 'Use 2-14 chars (A-Z, 0-9, _, -).';
               return;
             }
-            authState.pendingCallsign = claim.callsign;
-            setCachedCallsign(cred.user.uid, claim.callsign);
-            authState.profile = {
-              callsign: claim.callsign,
-              kills: 0, deaths: 0, cratesBreached: 0, bestStreak: 0, updatedAt: Date.now()
-            };
-            await setDoc(doc(fbDb, 'artifacts', appId, 'users', cred.user.uid, 'profile', 'main'), authState.profile, { merge: true });
+            authState.profile.callsign = saved;
+            if ($('acct-msg')) $('acct-msg').textContent = `Saved callsign: ${saved}`;
+            toast(`Callsign set to ${saved}`);
             renderAccountDrawer();
-            toast(isSignUp ? `Registered guest ${claim.callsign}` : `Signed in as ${claim.callsign}`);
-          } catch (err) {
-            const code = err && err.code ? err.code : '';
-            if (code === 'auth/admin-restricted-operation') {
-              setMsg('Anonymous sign-in is disabled in Firebase Console. Enable Anonymous under Authentication -> Sign-in method.');
-            } else {
-              setMsg(err && err.message ? err.message : 'Emailless auth failed.');
-            }
-          }
-        };
-
-        if ($('acct-emailless-signup')) $('acct-emailless-signup').onclick = () => runEmaillessAuth(true);
-        if ($('acct-emailless')) $('acct-emailless').onclick = () => runEmaillessAuth(false);
-
+          };
+        }
         if ($('acct-signin')) $('acct-signin').onclick = async () => {
           const email = $('acct-email').value.trim();
           const pass = $('acct-pass').value;
-          if (!email || !pass) { setMsg('Enter Email & Password, or click EMAILLESS SIGN UP.'); return; }
-          setMsg('');
           try { await signInWithEmailAndPassword(fbAuth, email, pass); }
-          catch (err) { setMsg(err && err.message ? err.message : 'Sign in failed.'); }
+          catch (err) { if ($('acct-msg')) $('acct-msg').textContent = err.message; }
         };
-
         if ($('acct-signup')) $('acct-signup').onclick = async () => {
           const email = $('acct-email').value.trim();
           const pass = $('acct-pass').value;
-          const call = normalizeCallsignKey($('acct-call').value.trim() || email.split('@')[0] || 'OP');
-          if (!email || !pass) { setMsg('Enter Email & Password to create an account, or use EMAILLESS SIGN UP.'); return; }
-          if (!call || call.length < 2) { setMsg('Enter a unique callsign (at least 2 chars).'); return; }
-          setMsg('');
+          const call = normalizeCallsign($('acct-call').value || email.split('@')[0] || authState.profile.callsign);
+          saveCallsignLocal(call);
           try {
             const cred = await createUserWithEmailAndPassword(fbAuth, email, pass);
-            const claim = await claimUniqueCallsign(call, cred.user.uid);
-            if (!claim.ok) {
-              setMsg(claim.error);
-              return;
-            }
-            authState.pendingCallsign = claim.callsign;
-            setCachedCallsign(cred.user.uid, claim.callsign);
-            authState.profile = { callsign: claim.callsign, kills: 0, deaths: 0, cratesBreached: 0, bestStreak: 0, updatedAt: Date.now() };
+            authState.profile = { callsign: call, kills: 0, deaths: 0, cratesBreached: 0, bestStreak: 0, updatedAt: Date.now() };
             await setDoc(doc(fbDb, 'artifacts', appId, 'users', cred.user.uid, 'profile', 'main'), authState.profile, { merge: true });
             renderAccountDrawer();
-          } catch (err) { setMsg(err && err.message ? err.message : 'Sign up failed.'); }
+          } catch (err) { if ($('acct-msg')) $('acct-msg').textContent = err.message; }
+        };
+        if ($('acct-anon')) $('acct-anon').onclick = async () => {
+          const saved = saveCallsignLocal($('acct-rename')?.value || authState.profile.callsign) || 'PILOT-01';
+          authState.profile.callsign = saved;
+          const user = await ensureMultiplayerAuth();
+          if (user) {
+            authState.user = user;
+            await saveUserProfile();
+            await enterPvpArena();
+          }
         };
       }
 
@@ -2130,7 +2490,7 @@
         const now = Date.now();
         const rows = Array.from(state.pvp.players.values()).sort((a, b) => (b.kills || 0) - (a.kills || 0));
         tbody.innerHTML = rows.length ? rows.map((pl) => {
-          const online = Boolean(pl.alive) && Math.abs(now - (Number(pl.updatedAt) || 0)) <= STALE_PLAYER_MS;
+          const online = now - (pl.updatedAt || 0) <= STALE_PLAYER_MS;
           const k = pl.kills || 0;
           const d = pl.deaths || 0;
           const kd = d > 0 ? (k / d).toFixed(2) : k.toFixed(2);
@@ -2285,6 +2645,9 @@
 
       logTerm('SYS // 00:BOOT TERMINAL READY. OPCODES: DEVKEY, OVERCLOCK, PVP, PURGE, RITUAL, WIPE');
 
+      // =========================================================================
+      // 12. FIXED-TIMESTEP LOOP (SINGLE RAF GUARD)
+      // =========================================================================
       let lastTs = 0;
       let acc = 0;
       const STEP = 1 / 60;
@@ -2301,25 +2664,14 @@
         requestAnimationFrame(loop);
       }
 
-      function startLoopOnce() {
-        if (rafStarted) return;
-        rafStarted = true;
-        buildWorldBuildings();
-        render();
-        updateHud();
-        requestAnimationFrame(loop);
-      }
-
-      window.addEventListener('beforeunload', () => {
-        if (!fbDb || !authState.user || state.gameMode !== 'pvp') return;
-        try {
-          const ref = doc(fbDb, 'artifacts', appId, 'public', 'data', 'pvp_players', authState.user.uid);
-          setDoc(ref, { uid: authState.user.uid, alive: false, updatedAt: 0 }, { merge: true }).catch(() => {});
-        } catch {}
+      window.addEventListener('load', () => {
+        if (!rafStarted) {
+          rafStarted = true;
+          buildWorldBuildings();
+          updateHud();
+          requestAnimationFrame(loop);
+        }
       });
-
-      window.addEventListener('load', startLoopOnce);
-      if (document.readyState === 'complete') startLoopOnce();
     })();
   </script>
 </body>
